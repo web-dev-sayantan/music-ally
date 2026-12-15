@@ -1,0 +1,8 @@
+Acoustic Tanpura 10 by Sankalp Gulati (sankalp)
+https://freesound.org/people/sankalp/sounds/155272/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+Riyaz Studio uses the Freesound HQ MP3 preview. During playback the
+recording is trimmed, crossfaded, looped, gain-adjusted and transposed.
+Playback also applies pitch-tracking bass EQ, treble attenuation and a short room reflection.

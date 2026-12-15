@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Riyaz Studio • Landing prototypes</title>
+<style>
+*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;container-type:inline-size}section{position:relative;overflow:hidden;font:15px Arial;border-radius:var(--radius,0);isolation:isolate}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between}header,footer{margin:0 5%;height:75px}header{border-bottom:1px solid #8886}b{font:bold 22px Georgia;letter-spacing:-1px}small{font-size:12px}button,select{font:inherit;color:inherit;background:none;cursor:pointer;border:0}button:hover{filter:brightness(1.12)}button:focus-visible,select:focus-visible{outline:3px solid #f7984d}article{padding:8% 5% 12%}h1,p{margin:0}h1{font:normal 10.6cqw/.94 Georgia;letter-spacing:-.065em}p{line-height:1.5;margin:24px 0;max-width:310px}#day{background:#faf0d9;color:#35251d}i{color:#ae391b}svg{position:absolute;inset:auto 0 0;width:100%;z-index:-1}#day footer{color:#fff4d7} .play{background:#a73719;color:white;border-radius:50px;padding:17px 24px;font-weight:bold;min-width:157px}.controls{display:flex;align-items:center;gap:18px}select{font-weight:bold;padding:6px 0}#night{background:#201539;color:#f3edff}#night b{font:bold 21px Arial;letter-spacing:-1.3px}#night article{padding:6% 5% 4%}#night h1{font:900 10.4cqw/.87 Arial;letter-spacing:-.085em}em{font-style:normal;color:#cefa61}#night p{max-width:unset;margin:20px 0 0;color:#d7c9f3}#night .play{background:#cefa61;color:#201539}.keys{display:flex;margin:0 5%;gap:4px;align-items:end;height:29cqw}.keys button{background:#b89aff;color:#201539;flex:1;min-width:0;height:calc(55% + var(--n)*6.4%);border-radius:50px 50px 7px 7px;font:bold 3.7cqw Arial;letter-spacing:-.06em;display:grid;align-content:space-between;padding:2.4cqw 0 1.8cqw}.keys button:before{content:"";width:7px;height:7px;border-radius:100%;background:currentColor;margin:auto}.keys button:nth-child(even){background:#e6dafe}.keys button:is(:hover,.on){background:#cefa61;transform:translateY(-5px)}nav{position:sticky;bottom:8px;width:max-content;margin:10px auto;background:#27262c;border:1px solid #ffffff42;padding:4px;border-radius:40px;color:white;font:13px Arial;box-shadow:0 4px 12px #0002}nav button{padding:10px 16px;border-radius:30px}nav [aria-pressed=true]{color:#222;background:white}
+@container(max-width:530px){header,footer{height:60px}small{font-size:10px}h1,#night h1{font-size:15cqw}article{padding:10% 5% 62%}p{font-size:14px;max-width:250px;margin:17px 0}svg{width:120%;left:-20%}.play{padding:14px;min-width:130px;font-size:13px}.row{display:block}#night article{padding:12% 5% 6%}.keys{height:50cqw;gap:2px}.keys button{font-size:5cqw}#night footer{height:90px}b{font-size:19px}}
+</style>
+<main>
+<section id="day">
+<header><b>✺ Riyaz Studio</b><small>Free forever &nbsp; / &nbsp; No account needed</small></header>
+<article><h1>Begin with<br>a single <i>Sa.</i></h1><p>Set your tonic, start the drone and settle into Hindustani vocal practice.</p><div class="controls"><button class="play">▶ &nbsp; Start drone</button><label>Sa <select aria-label="Tonic"></select></label></div></article>
+<svg viewBox="0 0 800 620" aria-hidden="true">
+<defs><filter id="grain"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter><clipPath id="sun"><circle cx="615" cy="300" r="134"/></clipPath></defs>
+<circle cx="615" cy="300" r="134" fill="#ef5827"/><g id="lines" clip-path="url(#sun)"></g>
+<path fill="#eaa36c" d="M300 535Q460 355 532 366T800 234V620H0Z"/>
+<path fill="#c6562f" d="M0 580Q267 549 409 430T630 384Q697 391 800 324V620H0Z"/>
+<path fill="#813426" d="M0 518Q140 490 342 529C515 543 579 371 800 392V620H0Z"/>
+<path fill="#372622" d="M0 516C205 497 257 611 530 519S704 482 800 431V620H0Z"/>
+<g fill="none" stroke="#35251d" stroke-width="2"><path d="M445 211q10 -2 16 5q3 -10 15 -12M474 187q8 0 11 5q5 -8 12 -7M426 235q7 -2 12 4q3 -7 11 -9"/></g>
+<path filter="url(#grain)" opacity=".14" d="M0 0H800V620H0Z" style="mix-blend-mode:multiply"/>
+</svg>
+<footer><span>01 &nbsp; / &nbsp; Tonic practice</span><small id="freq"></small></footer></section>
+<section id="night" hidden><header><b>ıılıı &nbsp;Riyaz Studio</b><small>Hindustani vocal practice</small></header>
+<article><h1>Hear it.<br><em>Sing it back.</em></h1><p>Tap a swara or play the full ascent of Raag Bilawal.</p></article><div class="keys"></div>
+<footer><label>Sa <select aria-label="Tonic"></select></label><small>60 BPM</small><button class="play">▶ &nbsp; Play ascent</button></footer></section>
+<nav><button>01 &nbsp; Daybreak</button><button>02 &nbsp; Soundcheck</button></nav></main>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+for(let i=0;i<35;i++)$('#lines').innerHTML+='<path stroke="#faf0d9" stroke-width="'+(.4+i*.12)+'" d="M460 '+(263+i*5)+'h300"/>'
+let ctx,voices=[],timer,base=261.63
+function stop(){clearTimeout(timer);voices.forEach(o=>o.stop());voices=[];all('.on').forEach(k=>k.classList.remove('on'));all('.play').forEach((b,i)=>b.textContent=i?'▶  Play ascent':'▶  Start drone')}
+function tone(r,d){ctx??=new AudioContext();ctx.resume();let t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=base*r;o.connect(g).connect(ctx.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.05);o.start();if(d){g.gain.exponentialRampToValueAtTime(.0001,t+d);o.stop(t+d)}voices.push(o)}
+all('select').forEach(s=>{s.innerHTML='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ').map(n=>'<option>'+n+'</option>').join('');s.onchange=()=>{stop();base=261.625565*2**(s.selectedIndex/12);all('select').forEach(a=>a.value=s.value);$('#freq').textContent='Sa   /   '+base.toFixed(2)+' Hz'}})
+$('select').onchange()
+$('#day .play').onclick=e=>{if(voices.length)return stop();[.5,.75,1,1.002].forEach(r=>tone(r));e.currentTarget.textContent='■  Stop drone'}
+function note(i){all('.keys button').forEach((k,j)=>k.classList.toggle('on',i===j));tone([1,9/8,5/4,4/3,3/2,5/3,15/8,2][i],1)}
+'Sa Re Ga Ma Pa Dha Ni Ṡa'.split(' ').forEach((n,i)=>{let k=document.createElement('button');k.style.setProperty('--n',i);k.textContent=n;k.onclick=()=>{stop();note(i);timer=setTimeout(stop,1000)};$('.keys').append(k)})
+$('#night .play').onclick=e=>{let playing=e.currentTarget.textContent.includes('Stop');stop();if(playing)return;e.currentTarget.textContent='■  Stop';let i=0;function next(){if(i===8)return stop();note(i++);timer=setTimeout(next,1000)}next()}
+function show(i){stop();all('section').forEach((s,j)=>s.hidden=i!==j);all('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+all('nav button').forEach((b,i)=>b.onclick=()=>{show(i);try{history.replaceState(null,'','?variant='+i)}catch{}})
+show(Number(new URLSearchParams(location.search).get('variant'))===1?1:0)
+</script>
+

@@ -1,0 +1,43 @@
+{
+  "name": "music-ally",
+  "version": "0.0.0",
+  "description": "",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "deploy": "cf deploy",
+    "serve": "vp preview",
+    "test": "vp test",
+    "lint": "vp lint src",
+    "prepare": "vp config"
+  },
+  "dependencies": {
+    "@solidjs/meta": "^2.0.0",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/web": "^2.0.5",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/solid": "0.1.0-beta.25",
+    "solid-js": "^2.0.5",
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.3",
+    "@solidjs/diagnostics": "^2.0.5",
+    "@solidjs/start-devtools": "^1.0.1",
+    "@solidjs/testing-library": "^1.0.0-rc.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@types/node": "^26.6.12",
+    "cf": "^1.1.0",
+    "eslint-plugin-solid": "~0.20.1",
+    "filesystem-routing": "0.5.0",
+    "jsdom": "^31.2.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

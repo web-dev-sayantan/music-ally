@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Riyaz Studio • Daybreak studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0}main{container-type:inline-size;max-width:1400px;margin:auto}section{--base:#172c25;--sky:#fff2d7;--haze:#ffc581;--sun:#ff602c;--far:#ed9660;--mid:#c9502e;--near:#782f29;--ink:#362022;--paper:#fff4db;--accent:#a83418;position:relative;overflow:hidden;height:max(550px,72cqw);background:var(--sky);color:var(--ink);border-radius:var(--radius,0);font:16px Georgia}
+.dark{--base:#111328;--sky:#121630;--haze:#866e99;--sun:#ffedbc;--far:#68598b;--mid:#393860;--near:#222343;--ink:#fff0ce;--paper:#201d37;--accent:#ffcc82;color-scheme:dark}
+svg{position:absolute;inset:0;width:100%;height:100%}header,footer,nav,button,label{display:flex;align-items:center}header,footer{position:absolute;left:5%;right:5%;justify-content:space-between}header{top:5%}strong{font-size:clamp(20px,3cqw,38px);letter-spacing:-.055em}button,select{cursor:pointer;background:none;color:inherit;border:0;font:inherit}button{justify-content:center}#mode{border:1px solid currentColor;width:42px;height:42px;border-radius:50%;font:25px Arial}button:hover{opacity:.8}h1{position:absolute;top:17%;width:100%;margin:0;text-align:center;font:normal 9.4cqw/.98 Georgia;letter-spacing:-.065em}i{color:var(--accent)}footer{bottom:6%;justify-content:center;gap:20px;color:#fff3de;font:15px Arial}label{gap:5px}select{font-weight:bold;padding:8px 0}option{color:CanvasText;background:Canvas}#play{background:#fff2d5;color:#372222;border-radius:40px;padding:17px 25px;font-weight:bold;min-width:160px}nav{position:sticky;bottom:6px;background:#28242a;color:white;margin:12px auto;width:max-content;border-radius:35px;padding:4px;font:13px Arial}nav button{padding:10px 15px;border-radius:30px}nav [aria-pressed=true]{background:#fff5e1;color:#372222}
+.v1 h1{text-align:left;left:6%;top:32%;font-size:10cqw}.v1 footer{justify-content:start;left:6%;bottom:26%;color:var(--ink)}.v1 #play{background:var(--accent);color:var(--paper)}.v2 h1{font-style:italic;top:18%;font-size:8cqw}.v2:not(.dark){--sky:#faf1da;--haze:#ffcf91;--far:#bdad78;--mid:#687956;--near:#304738;--ink:#202e26;--sun:#ed652a}
+@container(max-width:570px){section{height:max(560px,145cqw)}h1,.v2 h1{font-size:12cqw;top:20%}.v1 h1{top:16%;font-size:11cqw;text-align:center;left:0}.v1 br{display:none}.v1 footer{bottom:5%;justify-content:center;color:#fff3de}.v1 #play{background:#fff2d5;color:#372222}nav button{font-size:12px;padding:10px}footer{gap:12px}#play{min-width:140px;padding:16px}}
+</style>
+<main><section><svg aria-hidden="true" preserveAspectRatio="none"></svg><header><strong>✺ Riyaz Studio</strong><button id="mode"></button></header><h1></h1><footer><label>Sa <select aria-label="Choose Sa"></select></label><button id="play">▶　Start drone</button></footer></section>
+<nav><button>01　River</button><button>02　Jharokha</button><button>03　Forest</button></nav></main>
+<script>
+const $=s=>document.querySelector(s),scene=$('section'),art=$('svg'),mode=$('#mode'),play=$('#play'),pitch=$('select')
+let dark=matchMedia('(prefers-color-scheme:dark)').matches,v=[1,2].find(i=>i===Number(new URLSearchParams(location.search).get('variant')))||0
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),path=(d,c)=>'<path fill="var(--'+c+')" d="'+d+'"/>'
+function draw(){
+scene.className='v'+v+(dark?' dark':'')
+mode.textContent=dark?'☼':'☾';mode.setAttribute('aria-label',dark?'Use light mode':'Use dark mode')
+$('h1').innerHTML=['Begin with <i>Sa.</i>','Find <br>your <i>Sa.</i>','Just sing.'][v]
+document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===v))
+let seed=81,r=()=> (seed=seed*16807%2147483647)/2147483647
+let mobile=scene.clientWidth<=570,w=mobile?480:1000,x=v===1&&!mobile?730:w/2,y=v===2?330:350,R=dark?63:mobile?97:113
+art.setAttribute('viewBox','0 0 '+w+' 720')
+let scale=scene.clientHeight*w/(scene.clientWidth*720);let s=`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".65" stop-color="var(--haze)"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop stop-color="var(--haze)"/><stop offset="1" stop-color="var(--near)"/></linearGradient><filter id="grain"><feTurbulence baseFrequency=".52" numOctaves="3"/></filter><clipPath id="disc"><circle cx="${x}" cy="${y}" r="${R}"/></clipPath></defs><rect width="100%" height="100%" fill="url(#sky)"/>`
+if(dark)s+=repeat(95,()=>`<circle fill="#fff4d2" cx="${r()*w}" cy="${r()*370}" r="${r()*1.5}" opacity=".72"/>`)
+s+=`<g transform="translate(${x} 0) scale(${scale} 1) translate(${-x} 0)"><circle cx="${x}" cy="${y}" r="${R}" fill="var(--sun)"/><g clip-path="url(#disc)">`+repeat(22,i=>`<path d="M0 ${y+i*5}h1000" stroke="var(--haze)" stroke-width="${i*.18}"/>`)+'</g></g>'
+s+=repeat(6,i=>`<path d="M${x-R-104+i*15} ${y-55+Math.sin(i*1.12)*24-i*6}q8 -2 13 5q3 -8 12 -9" fill="none" stroke="var(--ink)" stroke-width="2"/>`)
+for(let j=0;j<3;j++){
+let d='M-10 720',a=0
+for(let i=0;i<=w+10;i+=5){a=a*.86+r()*9-4.5;d+='L'+i+' '+(405+j*42-135*Math.abs(i-x)/w+34*Math.sin(i/66+j*4)+a)}
+s+=path(d+'V720Z',['far','mid','near'][j])}
+if(v!==2){
+s+='<rect y="470" width="100%" height="250" fill="url(#water)"/>'
+s+=repeat(165,i=>{let t=r()*151;return `<path d="M${x+(r()-.5)*(45+t)-18} ${470+t}h${r()*51}" stroke="var(--sun)" opacity="${r()*.75}" stroke-width="${r()*3}"/>`})
+s+=repeat(64,()=>`<path d="M${r()*w} ${478+r()*139}h${r()*82}" stroke="var(--near)" opacity=".37"/>`)
+s+=`<g transform="translate(${x+73} 523)" fill="#241e29"><path d="M-38 -7Q0 2 38 -8L26 3H-26Z M0 -6V-48Q24 -25 22 -9Z"/><path d="M-3 -40L-23 -10H-3Z"/></g>`
+}
+s+=`<path fill="${dark?'#111328':v===2?'#172c25':'#392326'}" d="M0 503Q${w*.28} 640 ${w*.58} 598T${w} 514V720H0Z"/>`
+if(v===2)for(let j=0;j<3;j++)s+=path(`M0 ${452+j*42}L${w/2} ${530+j*42}L${w} ${452+j*42}V720H0Z`,['mid','near','base'][j])+repeat(65,i=>{let a=i*w/64,b=Math.abs(a/w-.5)*2,h=(35+r()*125)*(b+.15);return `<g transform="translate(${a} ${530+j*42-b*78}) scale(${h/100})" fill="${['var(--mid)','var(--near)',dark?'#111328':'#172c25'][j]}"><path d="M0 -100L-13 -60L-6 -64L-20 -35L-10 -39L-25 -6L-25 3H25V-6L25 -6L10 -39L20 -35L6 -64L13 -60Z"/></g>`})
+if(v===1){
+let a=mobile?33:474,b=mobile?447:966,t=mobile?221:106
+let arch=`M${a} 740V${t+222}q-16 -78 54 -91q-3 -68 65 -73Q${x-32} ${t+45} ${x} ${t}Q${x+32} ${t+45} ${b-119} ${t+58}q68 5 65 73q70 13 54 91V740`
+s+=`<path fill-rule="evenodd" fill="var(--sky)" d="M0 0H1000V740H0Z${arch}Z"/><path fill="none" stroke="var(--accent)" stroke-width="3" d="${arch}"/><path transform="translate(0 -12)" fill="none" stroke="var(--accent)" opacity=".65" d="${arch}"/>`
+}
+art.innerHTML=s+'<rect width="100%" height="100%" filter="url(#grain)" opacity=".14" style="mix-blend-mode:soft-light"/>'
+}
+new ResizeObserver(draw).observe(scene);mode.onclick=()=>{dark=!dark;draw()}
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{v=i;draw();try{history.replaceState(null,'','?variant='+i)}catch{}})
+pitch.innerHTML='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ').map(n=>'<option>'+n+'</option>').join('')
+let ctx,bus
+function stop(){if(!bus)return;let t=ctx.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,.04);bus.notes.forEach(o=>o.stop(t+.3));bus=null;play.textContent='▶　Start drone'}
+function start(){ctx??=new AudioContext();ctx.resume();bus=ctx.createGain();bus.connect(ctx.destination);bus.gain.value=0;bus.gain.linearRampToValueAtTime(.08,ctx.currentTime+.4);bus.notes=[.5,.75,1,1.002].map(n=>{let o=ctx.createOscillator();o.frequency.value=261.625565*2**(pitch.selectedIndex/12)*n;o.connect(bus);o.start();return o});play.textContent='■　Stop drone'}
+play.onclick=()=>bus?stop():start();pitch.onchange=()=>{if(bus){stop();start()}};draw()
+</script>
+

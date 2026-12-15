@@ -1,0 +1,453 @@
+<!doctype html>
+<!-- Throwaway Riyaz Studio study. Compare phrase tracing (?variant=A) with single-swar matching (?variant=B). -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riyaz Studio · Pitch studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0}
+main{position:relative;isolation:isolate;overflow:hidden;height:max(660px,100svh);font:18px Georgia,serif;color:var(--ink);--line:#ab3716;--glow:#fff3bd;--paper:#fff4dc;--text:#19392d}
+.forest {
+  --sky: #fff5dc;
+  --haze: #ffca86;
+  --sun: #f36430;
+  --far: #c39c69;
+  --mid: #858957;
+  --near: #395b43;
+  --base: #172c25;
+  --ink: #19392d;
+  --accent: #a53716;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  
+  
+  background: var(--sky);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+.forest.night {
+  --sky: #10162e;
+  --haze: #987399;
+  --sun: #ffe7ad;
+  --far: #765e86;
+  --mid: #484674;
+  --near: #282c50;
+  --base: #111328;
+  --ink: #fff1cf;
+  --accent: #ffc276;
+  color-scheme: dark;
+}
+.landscape,
+.ridges,
+.ridges svg,
+.stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landscape {
+  z-index: -1;
+  background: linear-gradient(var(--sky), var(--haze) 69%);
+}
+.stars {
+  background-image:
+    radial-gradient(circle at 15% 22%, #fff5d9 1px, transparent 1.4px),
+    radial-gradient(circle at 65% 39%, #fff5d9 0.65px, transparent 1px),
+    radial-gradient(circle at 36% 67%, #ffeab7 0.8px, transparent 1.3px);
+  background-size:
+    207px 281px,
+    161px 173px,
+    273px 191px;
+}
+.stars span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff5cf;
+  opacity: 0.7;
+}
+.stars span:nth-child(5n + 1) {
+  width: 9px;
+  height: 13px;
+  clip-path: polygon(50% 0, 62% 39%, 100% 50%, 62% 61%, 50% 100%, 38% 61%, 0 50%, 38% 39%);
+}
+.stars,
+.fireflies {
+  opacity: 0;
+}
+.night .stars {
+  opacity: 0.75;
+}
+.night .fireflies {
+  opacity: 1;
+}
+.firefly {
+  fill: #fff6a0;
+}
+.orb {
+  position: absolute;
+  left: 71.1%;
+  top: 36.6%;
+  width: min(24.6vw, 33.2svh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.disc,
+.disc::before,
+.disc::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.disc,
+.disc::before {
+  background: var(--sun);
+}
+.disc::before {
+  content: "";
+  inset: -6%;
+  opacity: 0.18;
+}
+.disc::after {
+  content: "";
+  background: repeating-linear-gradient(to bottom, transparent 0 4px, var(--haze) 4px 6px);
+  mask-image: linear-gradient(transparent 45%, black 95%);
+}
+.moon-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 28% 34%, #cfaa6345 0 7.2%, transparent 7.9%),
+    radial-gradient(circle at 41% 22%, #c69c5138 0 3%, transparent 3.6%),
+    radial-gradient(circle at 74% 66%, #c89c4e40 0 9.6%, transparent 10.3%),
+    radial-gradient(circle at 60% 79%, #c69c5133 0 3.4%, transparent 4%),
+    radial-gradient(circle at 32% 29%, #fff7d1, #ffedbb 69%, #f6d99a);
+  box-shadow: 0 0 0 1px #ffedbd66;
+}
+.moon-surface::before,
+.moon-surface::after {
+  content: "";
+  position: absolute;
+  inset: -19%;
+  border-radius: 50%;
+  background: #ffedba15;
+}
+.moon-surface::after {
+  inset: -34%;
+  background: #ffedba12;
+}
+.night .moon-surface {
+  opacity: 1;
+}
+.night .disc {
+  transform: translateY(-12%) scale(0.64);
+  box-shadow: 0 0 70px #ffdb9c47;
+}
+.night .disc::before {
+  visibility: hidden;
+}
+.night .disc::after {
+  opacity: 0;
+}
+
+main.night{--line:#ffdf8f;--glow:#ffd76a}
+button,select{cursor:pointer;background:none;border:0;color:inherit;font:inherit}
+button:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+button:hover{background:#8882}
+header,nav,.tools,.controls,.notes,.listen{display:flex;align-items:center;justify-content:center}
+header{position:absolute;inset:4% 5% auto;justify-content:space-between}
+strong{font-size:clamp(22px,2.5vw,40px);letter-spacing:-.05em}
+.tools,nav,.controls,.listen,.caption{font:500 14px system-ui,sans-serif}
+.tools{gap:14px}
+.tools button,.listen{height:40px;border-radius:25px;padding:0 16px;border:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+.tools button:last-child{width:40px;padding:0;font:26px Georgia}
+.landscape{background:linear-gradient(var(--sky),var(--haze) 75%)}
+.ridges{top:23%;height:77%}
+.orb{left:79%;top:31%;width:min(23vw,240px)}
+.flock{transform:translate(125px,-110px)}
+.night .flock{display:none}
+.plot{position:absolute;top:19%;left:6%;width:55%;height:39%;color:var(--ink)}
+.row{position:absolute;width:100%;display:flex;align-items:center;gap:10px;transform:translateY(-50%);opacity:.62}
+.row span{width:31px;text-align:right}
+.row:after{content:'';height:1px;flex:1;background:currentColor;opacity:.25}
+.row.anchor,.row.active{opacity:1;color:var(--line)}
+.row.active{font-weight:bold}
+.row.active:after{opacity:.52}
+canvas{position:absolute;left:41px;top:-10%;height:120%;width:calc(100% - 41px)}
+.axis{position:absolute;top:110%;left:41px;right:0;display:flex;justify-content:space-between;font:13px system-ui;opacity:.8}
+.reading{position:absolute;top:43%;left:79%;transform:translateX(-50%);text-align:center}
+.big{font-size:clamp(76px,9vw,145px);line-height:1;letter-spacing:-.06em}
+.caption{font-size:16px;white-space:nowrap;margin-top:10px}
+.controls{position:absolute;bottom:14%;left:0;right:0;color:#fff1cf;gap:24px}
+.controls button,.controls select{border-radius:32px;padding:12px;font-size:15px}
+.controls select{appearance:none;padding-right:22px;background:none}
+option{color:#182c26;background:#fff1cf}
+.controls label{position:relative}
+.controls label:after{content:'⌄';pointer-events:none;position:absolute;right:4px;top:9px}
+.controls .play{border:1px solid #fff1cf66;width:54px;height:54px;font-size:20px;background:#fff1cf;color:#182c26}
+nav{position:fixed;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);background:white;color:#24232a;border-radius:40px;box-shadow:0 3px 20px #0003;white-space:nowrap;padding:3px;font-size:13px}
+nav button{width:40px;height:36px;border-radius:30px;font-size:18px}
+nav span{min-width:112px;text-align:center}
+[data-view=A] .b,[data-view=B] .a,[data-view=B] .orb{display:none}
+[data-view=B] .flock{transform:translate(-300px,-30px)}
+[data-view=B] .ridges{top:29%;height:71%}
+.flower{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);width:min(46vw,46svh);min-width:300px;aspect-ratio:1;display:grid;place-items:center}
+.flower svg{position:absolute;width:100%;height:100%;overflow:visible;color:var(--line)}
+.core{position:relative;text-align:center;color:#fff8d9}
+.night .core{color:#362438}
+.core .big{font-size:clamp(64px,10svh,140px)}
+.core .caption{font-size:15px;margin-top:4px}
+.listen{margin:12px auto 0;gap:6px;padding:0 10px;height:34px;font-size:13px;border-color:currentColor}
+.notes{position:absolute;top:62%;width:100%;gap:clamp(4px,1.2vw,25px)}
+.notes button{height:46px;width:46px;border-radius:50%;font-size:21px}
+.notes [aria-pressed=true]{background:var(--ink);color:var(--sky)}
+@media(max-width:600px){
+.tools{gap:6px;font-size:12px}
+.tools button{padding:0 10px}
+.plot{left:4%;width:90%;top:31%;height:30%}
+.reading{top:15%;left:6%;transform:none;display:flex;align-items:center;gap:16px}
+.reading .big{font-size:60px}
+.orb{top:20%;width:88px;left:83%}
+.flock{display:none}
+.ridges{top:41%;height:59%}
+.controls{gap:5px;bottom:13%}
+.controls select,.controls button{font-size:14px;padding-left:6px}
+.notes button{width:41px;height:41px;font-size:18px}
+.flower{width:min(84vw,46svh);min-width:260px}
+.core .big{font-size:56px}
+.core .caption{font-size:13px}
+.listen{margin-top:7px}
+}
+
+.ridges svg>rect{display:none}
+.notes{width:max-content;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--sky) 84%,transparent);border-radius:45px;padding:4px;gap:clamp(1px,1vw,16px)}
+.notes button{width:clamp(38px,10.5vw,46px)}
+.controls{text-shadow:0 1px 4px #10162e}
+.controls select{text-shadow:inherit}
+@media(max-width:600px){.row{font-size:15px}.plot{height:32%}.axis{top:107%}}
+@media(max-width:350px){strong{font-size:18px}.tools{gap:3px}.tools button{padding:0 6px}}
+</style>
+<main class="forest night" data-view="A">
+<div class="landscape" aria-hidden="true"><div class="stars"></div><div class="orb"><div class="disc"><div class="moon-surface"></div></div></div><div class="ridges"></div></div>
+<header><strong>✺ Riyaz Studio</strong><div class="tools"><button id="freeze">Ⅱ　Pause demo</button><button id="theme" aria-label="Switch day and night">☼</button></div></header>
+<section class="a" aria-label="Pitch over the last four seconds">
+<div class="plot"><canvas></canvas><div class="axis"><span>4 sec ago</span><span>Now</span></div></div>
+<div class="reading"><div class="big" id="swar"></div><div class="caption" id="cent"></div></div>
+</section>
+<section class="b" aria-label="Match a single note">
+<div class="flower">
+<svg viewBox="-160 -160 320 320" aria-hidden="true">
+<g id="petals" fill="none" stroke="currentColor" stroke-width=".72"></g>
+<circle r="103" fill="var(--sun)"/>
+<circle r="123" stroke="currentColor" fill="none" stroke-dasharray="1 4" stroke-width="2"/>
+<circle id="voice" r="118" fill="none" stroke="currentColor" stroke-width="2.6"/>
+<circle id="bead" cy="-118" r="5" fill="currentColor"/>
+</svg>
+<div class="core"><div class="big" id="goal">Sa</div><div class="caption" id="hint"></div><button class="listen">▷ Hear Sa</button></div>
+</div>
+<div class="notes" role="group" aria-label="Choose a swar"></div>
+</section>
+<div class="controls">
+<label><select id="key" aria-label="Tonic"></select></label>
+<button class="play" aria-label="Play reference tone">▶</button>
+<label class="a"><select id="phrase" aria-label="Demo phrase"><option>Glide</option><option>Hold</option><option>Steps</option></select></label>
+<label class="b"><select id="attempt" aria-label="Demo tuning"><option>Finding pitch</option><option>Too low</option><option>Too high</option><option>In tune</option></select></label>
+</div>
+</main>
+<nav aria-label="Prototype options"><button aria-label="Previous option">←</button><span></span><button aria-label="Next option">→</button></nav>
+<script>
+// Seeded artwork keeps the ridges identical across hydration and theme changes.
+function forest(m         ) {
+  let seed = 31,
+    r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let w = m ? 480 : 1000,
+    h = m ? 744 : 740,
+    x = m ? 354 : 711,
+    y = m ? 332 : 271,
+    R = m ? 90 : 123;
+
+  let s =
+    '<defs><filter id="noise"><feTurbulence baseFrequency=".5" numOctaves="3"/></filter></defs><g class="flock">';
+  for (let [a, b, k] of [
+    [-74, -27, 0.7],
+    [-38, -51, 1],
+    [-2, -65, 0.65],
+    [26, -48, 0.45],
+  ])
+    s += `<g transform="translate(${x - R + a + (m ? 126 : 0)} ${y + b - (m ? 112 : 0)}) scale(${k})"><path class="wing" style="animation-delay:-${k}s" d="M-14 -4Q-4 -5 0 3Q4 -7 16 -10" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-width="3"/></g>`;
+  s +=
+    '</g><defs><path id="fir" d="M0 -100L9 -72L4 -75L14 -53L7 -57L18 -34L10 -38L22 -15L11 -19L24 0H-24L-11 -19L-22 -15L-10 -38L-18 -34L-7 -57L-14 -53L-4 -75L-9 -72Z"/></defs>';
+  function pine(a        , b        , l        ) {
+    const tree = `<use href="#fir" transform="translate(${a.toFixed(1)} ${b.toFixed(1)}) scale(${(l / 100).toFixed(2)})"/>`;
+    return l > 75 ? `<g class="wind" style="animation-delay:-${a % 7}s">${tree}</g>` : tree;
+  }
+  function ridge(c        , ys          , size        , rough        ) {
+    let d = "",
+      trees = "",
+      j = 0;
+    for (let a = 0; a <= w; a += 2) {
+      let u = (a / w) * (ys.length - 1),
+        n = Math.floor(u),
+        b = ys[n] + ((ys[n + 1] ?? ys[n]) - ys[n]) * (u - n);
+      j = 0.87 * j + (r() - 0.5) * rough;
+      b += j;
+      d += (a ? "L" : "M") + a + " " + b.toFixed(1);
+      if (size && r() < 0.46) trees += pine(a, b + 2, size * (0.25 + r() * 0.85));
+    }
+    s += `<g fill="var(--${c})"><path d="${d}V750H0Z"/>${trees}</g>`;
+  }
+  ridge(
+    "far",
+    m
+      ? [398, 357, 312, 285, 267, 309, 360, 421, 390, 338, 363]
+      : [435, 460, 408, 352, 330, 389, 309, 371, 328, 286, 303],
+    0,
+    7,
+  );
+  ridge(
+    "mid",
+    [389, 418, 465, 474, 503, 457, 430, 391, 416, 362, 335].map((a) => a + (m ? 55 : 0)),
+    14,
+    4,
+  );
+  ridge(
+    "near",
+    [486, 518, 548, 563, 535, 511, 470, 465, 431, 384, 320].map((a) => a + (m ? 72 : 0)),
+    42,
+    3,
+  );
+  ridge(
+    "base",
+    m
+      ? [505, 535, 582, 599, 621, 602, 571, 555, 553, 512, 478]
+      : [490, 535, 565, 601, 623, 602, 558, 531, 527, 490, 432],
+    0,
+    2,
+  );
+  s += '<g fill="var(--base)">';
+  for (let i = 0; i < 100; i++) {
+    let a = r();
+    if (a < 0.43 || a > 0.8)
+      s += pine(
+        a * w,
+        a < 0.43 ? 540 + a * 305 : (m ? 568 : 540) - (a - 0.8) * 410,
+        (a < 0.43 ? (0.46 - a) * 335 : (a - 0.78) * 950) * (0.2 + r() * 0.8),
+      );
+  }
+  s += pine(w * 0.967, 526, m ? 246 : 331) + pine(w * 0.901, 528, 186) + "</g>";
+  s += '<g class="fireflies">';
+  for (let i = 0; i < 21; i++) {
+    const left = (0.38 + r() * 0.58) * w,
+      top = (0.61 + r() * 0.19) * h;
+    s += `<g transform="translate(${left} ${top})"><g class="firefly" style="animation-delay:-${i * 1.73}s;animation-duration:${6 + r() * 6}s"><circle r="6" opacity=".12"/><circle r="2.9" opacity=".24"/><circle r="1.4"/></g></g>`;
+  }
+  s += "</g>";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${s}<rect width="100%" height="100%" filter="url(#noise)" opacity=".11" style="mix-blend-mode:multiply"/></svg>`;
+}
+
+const $=s=>document.querySelector(s), main=$('main'), names=['Sa','Re','Ga','Ma','Pa','Dha','Ni','Sa′'], steps=[0,2,4,5,7,9,11,12];
+$('.ridges').innerHTML=forest(false);
+const key=$('#key'), canvas=$('canvas'), ctx=canvas.getContext('2d');
+'F F♯ G G♯ A A♯ B C C♯ D D♯ E'.split(' ').forEach(n=>key.add(new Option('Sa · '+n,n)));
+key.value='C';
+let variant=new URLSearchParams(location.search).get('variant')==='B'?'B':'A', target=0, time=4, paused=matchMedia('(prefers-reduced-motion: reduce)').matches, last=0;
+const rows=names.map((n,i)=>{
+ const row=document.createElement('div');
+ row.className='row'+(i%4===0?' anchor':'');
+ row.style.top=(12-steps[i])/12*100+'%';
+ row.innerHTML='<span>'+n+'</span>';
+ $('.plot').prepend(row);
+ if(i<7){
+ const btn=document.createElement('button');btn.textContent=n;
+ btn.onclick=()=>{target=i;selectTarget();hear(i)};
+ $('.notes').append(btn);
+ }
+ return row;
+});
+function selectTarget(){
+ $('#goal').textContent=names[target];
+ $('.listen').textContent='▷ Hear '+names[target];
+ document.querySelectorAll('.notes button').forEach((b,i)=>b.setAttribute('aria-pressed',i===target));
+}
+for(let i=0;i<36;i++)$('#petals').insertAdjacentHTML('beforeend','<g transform="rotate('+i*10+')"><path d="M-12 -103 Q-17 -129 0 -153 Q17 -129 12 -103" opacity=".68"/><path d="M0 -110 L0 -139" opacity=".42"/><circle cy="-158" r="1.3" fill="currentColor"/></g>');
+const smooth=x=>x*x*(3-2*x);
+function pitch(t){
+ const mode=$('#phrase').selectedIndex;
+ if(mode===1)return 7+.45*Math.sin(t*2)+.065*Math.sin(28*t);
+ const points=[0,2,4,7,7,9,11,12,9,7,5,4,2,0],u=(t+140)%14,i=Math.floor(u);
+ const f=smooth(Math.min(1,Math.max(0,(u-i-.32)/(mode===2?.11:.59))));
+ return points[i]+(points[(i+1)%14]-points[i])*f+.09*Math.sin(t*29)+.06*Math.cos(t*12)+.22*Math.sin(t*5);
+}
+function draw(){
+ if(variant==='B'){
+ const error=[-32*Math.cos(time*1.28)**5,-34,34,0][$('#attempt').selectedIndex]+2*Math.sin(time*16);
+ const r=123+error*.48;
+ $('#petals').setAttribute('transform','scale('+(1-Math.abs(error)*.003)+')');
+ $('#voice').setAttribute('r',r);$('#bead').setAttribute('cy',-r);
+ $('#hint').textContent=Math.abs(error)<9?'In tune':error<0?'↑ A little higher':'↓ A little lower';
+ return;
+ }
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(canvas.width!==w*2||canvas.height!==h*2){canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2)}
+ ctx.clearRect(0,0,w,h);
+ const ink=getComputedStyle(main).getPropertyValue('--line').trim(),grad=ctx.createLinearGradient(0,0,w,0);
+ grad.addColorStop(0,ink+'25');grad.addColorStop(.8,ink);
+ ctx.strokeStyle=grad;ctx.lineWidth=2.8;ctx.lineJoin='round';ctx.beginPath();
+ let y;
+ for(let x=0;x<=w-10;x++){
+ y=h*(1-(pitch(time-4+4*x/(w-10))+1.2)/14.4);
+ ctx.lineTo(x,y);
+ }
+ ctx.shadowColor=ink;ctx.shadowBlur=9;ctx.stroke();
+ ctx.fillStyle=ink;ctx.beginPath();ctx.arc(w-10,y,5,0,7);ctx.fill();
+ ctx.shadowBlur=0;ctx.beginPath();ctx.arc(w-10,y,9,0,7);ctx.lineWidth=1;ctx.stroke();
+ const p=pitch(Math.floor(time*4)/4),i=steps.reduce((a,b,j)=>Math.abs(b-p)<Math.abs(steps[a]-p)?j:a,0),d=Math.round((p-steps[i])*100);
+ rows.forEach((r,j)=>r.classList.toggle('active',i===j));
+ $('#swar').textContent=names[i];
+ $('#cent').textContent=Math.abs(d)<15?'In tune':Math.abs(d)>40?'Between notes':Math.abs(d)+'¢ '+(d<0?'low':'high');
+}
+function show(){
+ main.dataset.view=variant;
+ $('nav span').textContent=variant==='A'?'A · The Thread':'B · The Bloom';
+ $('#theme').textContent=main.classList.contains('night')?'☼':'☾';
+ $('#freeze').textContent=paused?'▷　Run demo':'Ⅱ　Pause demo';
+ draw();
+}
+function swap(){
+ variant=variant==='A'?'B':'A';
+ main.classList.toggle('night',variant==='A');
+ show();
+ const url=new URL(location.href);url.searchParams.set('variant',variant);
+ try{history.replaceState(null,'',url)}catch{}
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=swap);
+onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)&&!e.target.matches('select,input,textarea,[contenteditable]')){e.preventDefault();swap()}};
+$('#theme').onclick=()=>{main.classList.toggle('night');show()};
+$('#freeze').onclick=()=>{paused=!paused;show()};
+$('#attempt').onchange=$('#phrase').onchange=draw;
+let audio;
+function hear(i){
+ audio??=new AudioContext();audio.resume();
+ const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;
+ osc.frequency.value=220*2**((key.selectedIndex-4+steps[i])/12);
+ gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.12,t+.07);gain.gain.exponentialRampToValueAtTime(.0001,t+1.8);
+ osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+1.81);
+}
+$('.listen').onclick=()=>hear(target);
+$('.play').onclick=()=>hear(0);
+key.onchange=()=>hear(0);
+main.classList.toggle('night',variant==='A');selectTarget();show();
+onresize=draw;
+function frame(now){
+ if(!paused&&last){time+=Math.min(.05,(now-last)/1000);draw()}
+ last=now;requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</html>

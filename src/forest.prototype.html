@@ -1,0 +1,49 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Riyaz Studio • Forest</title>
+<style>
+*{box-sizing:border-box}body{margin:0}main{container-type:inline-size;max-width:1400px;margin:auto}section{--base:#172c25;--sky:#fff2d7;--haze:#ffc581;--sun:#ff602c;--far:#ed9660;--mid:#c9502e;--near:#782f29;--ink:#362022;--paper:#fff4db;--accent:#a83418;position:relative;overflow:hidden;height:max(550px,72cqw);background:var(--sky);color:var(--ink);border-radius:var(--radius,0);font:16px Georgia}
+.dark{--base:#111328;--sky:#121630;--haze:#866e99;--sun:#ffedbc;--far:#68598b;--mid:#393860;--near:#222343;--ink:#fff0ce;--paper:#201d37;--accent:#ffcc82;color-scheme:dark}
+svg{position:absolute;inset:0;width:100%;height:100%}header,footer,nav,button,label{display:flex;align-items:center}header,footer{position:absolute;left:5%;right:5%;justify-content:space-between}header{top:5%}strong{font-size:clamp(20px,3cqw,38px);letter-spacing:-.055em}button,select{cursor:pointer;background:none;color:inherit;border:0;font:inherit}button{justify-content:center}#mode{border:1px solid currentColor;width:42px;height:42px;border-radius:50%;font:25px Arial}button:hover{opacity:.8}h1{position:absolute;top:17%;width:100%;margin:0;text-align:center;font:normal 9.4cqw/.98 Georgia;letter-spacing:-.065em}i{color:var(--accent)}footer{bottom:6%;justify-content:center;gap:20px;color:#fff3de;font:15px Arial}label{gap:5px}select{font-weight:bold;padding:8px 0}option{color:CanvasText;background:Canvas}#play{background:#fff2d5;color:#372222;border-radius:40px;padding:17px 25px;font-weight:bold;min-width:160px}section{--sky:#fff5dc;--haze:#ffca86;--sun:#f36430;--far:#c39c69;--mid:#858957;--near:#395b43;--ink:#19392d;--accent:#bd481e;height:74cqw}
+section.dark{--sky:#10162e;--haze:#987399;--sun:#ffe7ad;--far:#765e86;--mid:#484674;--near:#282c50;--ink:#fff1cf;--accent:#ffc276}
+h1{text-align:left;left:7%;top:20%;font-size:12.6cqw;line-height:.81}i{display:block;margin-left:.65em}footer{left:7%;bottom:9%;justify-content:start;flex-direction:row-reverse;justify-content:flex-end}#play{background:#ffe2a4;color:#203528}#hut{position:absolute;left:66%;bottom:27%;width:12%;height:14%;padding:0}#hut svg{overflow:visible}.pane{fill:#473329;transition:fill .25s}.pane+ .pane{transition-delay:.14s}#hut:is(:hover,[aria-pressed=true]) .pane{fill:#ffda77;filter:drop-shadow(0 0 5px #ffac38)}
+@container(max-width:570px){section{height:155cqw}h1{top:18%;font-size:19cqw}footer{bottom:7%;gap:14px}#play{min-width:135px;padding:15px}#hut{left:57%;width:22%;bottom:24%;height:11%}}
+</style><main><section><svg id="art" aria-hidden="true"></svg><header><strong>✺ Riyaz Studio</strong><button id="mode"></button></header>
+<h1>Just <i>sing.</i></h1>
+<button id="hut" aria-label="Cabin lights" aria-pressed="false"><svg viewBox="0 0 120 100" preserveAspectRatio="xMidYMax meet"><path fill="#342a25" d="M79 52V19H90V52Z"/><path fill="#b35b32" d="M12 100V61L39 23L66 61H111V100Z"/><path fill="#653d2a" d="M63 60H111V100H63Z"/><path fill="#28252a" d="M2 64L38 15H86L119 64H60L38 28L11 64Z"/><path fill="#f8b860" d="M1 65L38 14L73 65H67L38 23L7 65Z"/><path fill="#382823" d="M30 100V70H46V100Z"/><circle class="pane" cx="38" cy="53" r="6"/><path class="pane" d="M72 73h11v14H72Z"/><path class="pane" d="M91 73h11v14H91Z"/></svg></button>
+<footer><label>Sa <select aria-label="Choose Sa"></select></label><button id="play">▶　Start drone</button></footer></section></main><script>
+const $=s=>document.querySelector(s),scene=$('section'),art=$('#art'),mode=$('#mode'),play=$('#play'),pitch=$('select'),hut=$('#hut')
+let dark=matchMedia('(prefers-color-scheme:dark)').matches
+hut.onclick=()=>hut.setAttribute('aria-pressed',hut.getAttribute('aria-pressed')!=='true')
+function draw(){
+scene.classList.toggle('dark',dark)
+mode.textContent=dark?'☼':'☾';mode.setAttribute('aria-label',dark?'Use light mode':'Use dark mode')
+let seed=31,r=()=> (seed=seed*16807%2147483647)/2147483647
+let m=scene.clientWidth<=570,w=m?480:1000,h=m?744:740,x=m?354:711,y=m?332:271,R=dark?67:m?90:123
+art.setAttribute('viewBox','0 0 '+w+' '+h)
+let s=`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".69" stop-color="var(--haze)"/></linearGradient><filter id="noise"><feTurbulence baseFrequency=".5" numOctaves="3"/></filter></defs><rect width="100%" height="100%" fill="url(#sky)"/>`
+for(let i=0;i<110;i++)s+=`<circle cx="${r()*w}" cy="${r()*410}" r="${r()*1.6}" fill="#fff3ca" opacity="${dark?.7:0}"/>`
+s+=`<circle cx="${x}" cy="${y}" r="${R}" fill="var(--sun)"/>`
+for(let i=1;i<21;i++){let t=i/21,d=R*Math.sqrt(1-t*t);s+=`<path d="M${x-d} ${y+R*t}h${2*d}" stroke="var(--haze)" stroke-width="${t*4}"/>`}
+for(let [a,b,k] of [[-74,-27,.7],[-38,-51,1],[-2,-65,.65],[26,-48,.45]])s+=`<path transform="translate(${x-R+a-(m?28:0)} ${y+b+(m?70:0)}) scale(${k})" d="M-14 -4Q-4 -5 0 3Q4 -7 16 -10" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-width="3"/>`
+function pine(a,b,l){let d='M0 -100';for(let j=0;j<7;j++){let p=5+j*2+r()*4;d+='L'+p+' '+(-79+j*13)+'l-'+p*.55+' -3'}return `<g transform="translate(${a} ${b}) scale(${l/100})"><path d="${d}L0 0Z"/><path transform="scale(-1 1)" d="${d}L0 0Z"/><path d="M-2 -40H2V8H-2Z"/></g>`}
+function ridge(c,ys,size,rough){
+let d='',trees='',j=0
+for(let a=0;a<=w;a+=2){let u=a/w*(ys.length-1),n=Math.floor(u),b=ys[n]+((ys[n+1]??ys[n])-ys[n])*(u-n);j=.87*j+(r()-.5)*rough;b+=j;d+=(a?'L':'M')+a+' '+b;if(size&&r()<.46)trees+=pine(a,b+2,size*(.25+r()*.85))}
+s+=`<g fill="var(--${c})"><path d="${d}V750H0Z"/>${trees}</g>`}
+ridge('far',[435,470,449,426,356,389,309,371,328,286,303].map(a=>a+(m?66:0)),0,7)
+ridge('mid',[389,418,465,474,503,457,430,391,416,362,335].map(a=>a+(m?55:0)),14,4)
+ridge('near',[486,518,548,563,535,511,470,465,431,384,320].map(a=>a+(m?72:0)),42,3)
+ridge('base',m?[505,535,582,599,621,602,571,555,553,512,478]:[490,535,565,601,623,602,558,531,527,490,432],0,2)
+s+='<g fill="var(--base)">'
+for(let i=0;i<100;i++){let a=r();if(a<.43||a>.8)s+=pine(a*w,a<.43?530+a*305:560-(a-.8)*480,(a<.43?(.46-a)*335:(a-.78)*950)*(.2+r()*.8))}
+s+=pine(w*.967,526,m?246:331)+pine(w*.901,528,186)+'</g>'
+art.innerHTML=s+'<rect width="100%" height="100%" filter="url(#noise)" opacity=".15" style="mix-blend-mode:multiply"/>'
+}
+new ResizeObserver(draw).observe(scene);mode.onclick=()=>{dark=!dark;draw()}
+pitch.innerHTML='C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ').map(n=>'<option>'+n+'</option>').join('')
+let ctx,bus
+function stop(){if(!bus)return;let t=ctx.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,.04);bus.notes.forEach(o=>o.stop(t+.3));bus=null;play.textContent='▶　Start drone'}
+function start(){ctx??=new AudioContext();ctx.resume();bus=ctx.createGain();bus.connect(ctx.destination);bus.gain.value=0;bus.gain.linearRampToValueAtTime(.08,ctx.currentTime+.4);bus.notes=[.5,.75,1,1.002].map(n=>{let o=ctx.createOscillator();o.frequency.value=261.625565*2**(pitch.selectedIndex/12)*n;o.connect(bus);o.start();return o});play.textContent='■　Stop drone'}
+play.onclick=()=>bus?stop():start();pitch.onchange=()=>{if(bus){stop();start()}};draw()
+</script>
+
+
