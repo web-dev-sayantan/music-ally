@@ -651,7 +651,8 @@
 }
 
 .practice:not(.ambient) .chord,
-.ambient .sound-setting {
+.ambient .sound-setting,
+.practice .levels[hidden] {
   display: none;
 }
 @media (max-height: 519px) and (orientation: landscape),

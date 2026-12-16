@@ -94,11 +94,22 @@ export function Monitor(props: {
             </div>
           )}
           <div class="caption">
-            {props.starting
-              ? "Allow microphone access"
-              : props.reading.note
-                ? tuningHints[props.reading.hint]
-                : "Listening…"}
+            {props.starting ? (
+              "Allow microphone access"
+            ) : props.reading.note ? (
+              tuningHints[props.reading.hint]
+            ) : (
+              <span class="listening">
+                <svg viewBox="0 0 64 40" fill="none" aria-hidden="true">
+                  <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <path d="M14 5a23 23 0 0 0 0 30M50 5a23 23 0 0 1 0 30" />
+                    <path d="M22 11a14 14 0 0 0 0 18M42 11a14 14 0 0 1 0 18" />
+                  </g>
+                  <circle cx="32" cy="20" r="4" fill="currentColor" />
+                </svg>
+                Listening
+              </span>
+            )}
           </div>
         </div>
         <span class="sr-only" aria-live="polite">

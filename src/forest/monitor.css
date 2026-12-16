@@ -93,6 +93,44 @@
   line-height: 1;
   letter-spacing: -0.06em;
 }
+.listening {
+  display: inline-grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.listening svg {
+  width: clamp(44px, 7svh, 64px);
+  color: var(--line);
+}
+.listening path:first-child {
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .monitoring .listening :is(path, circle) {
+    transform-origin: center;
+    animation: listen-pulse 2.4s ease-in-out infinite;
+  }
+  .monitoring .listening path:last-child {
+    animation-delay: 0.24s;
+  }
+  .monitoring .listening circle {
+    animation-delay: 0.48s;
+  }
+}
+@keyframes listen-pulse {
+  0%,
+  60%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
 .caption {
   font: 16px system-ui;
   white-space: nowrap;
@@ -185,6 +223,26 @@
   font: 13px system-ui;
   white-space: nowrap;
 }
+@media (width > 720px) {
+  /* Reserve the playback column so the tonic buttons stay aligned. */
+  .practice .levels[hidden] {
+    display: grid;
+    visibility: hidden;
+  }
+}
+@media (width <= 720px) {
+  .instrument.compact {
+    margin-inline: auto;
+  }
+}
+.compact .string {
+  padding-top: 0;
+  min-height: 44px;
+}
+.compact .string::before,
+.compact .string::after {
+  content: none;
+}
 .strings {
   width: min(44vw, 620px);
 }
@@ -256,12 +314,16 @@
     top: 3%;
     font-size: 20px;
   }
+  .monitor-layer {
+    --plot-left: 3%;
+    --labels: 78px;
+  }
   .plot {
     top: clamp(144px, 21%, 175px);
     bottom: calc(var(--controls-bottom) + var(--controls-height) + 52px);
-    --labels: 78px;
+    --labels: inherit;
     width: 92%;
-    left: 3%;
+    left: var(--plot-left);
     font-size: 14px;
   }
   .reading {
@@ -271,6 +333,11 @@
     display: flex;
     align-items: center;
     gap: 15px;
+  }
+  .reading:has(.listening) {
+    left: var(--plot-left);
+    width: calc(var(--labels) - 10px);
+    display: block;
   }
   .swar {
     font-size: 52px;
@@ -322,6 +389,7 @@
     font-size: 11px;
   }
   .levels {
+    grid-area: 2 / 2;
     width: 92%;
     gap: 2px;
   }

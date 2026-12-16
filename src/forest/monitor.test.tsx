@@ -164,7 +164,7 @@ it("moves the guides with the trace and clears live details on silence", () => {
   flush();
   expect(view.container.querySelector(".frequency")).toBeNull();
   expect(view.container.querySelector(".active")).toBeNull();
-  expect(view.getByText("Listening…")).toBeVisible();
+  expect(view.getByText("Listening")).toBeVisible();
 });
 
 it("keeps the tuning color and caption in sync and clears them on silence", () => {
@@ -178,12 +178,13 @@ it("keeps the tuning color and caption in sync and clears them on silence", () =
     [220, "tuned", "In tune"],
     [216, "higher", "↑ A little higher"],
     [224, "lower", "↓ A little lower"],
-    [0, "", "Listening…"],
+    [0, "", "Listening"],
   ] as const) {
     for (let i = 0; i < 24; i++) thread.push({ time: tick++ / 60, hz }, 220);
     flush();
     expect(view.container.querySelector(".reading")).toHaveAttribute("data-tuning", tone);
     expect(view.container.querySelector(".caption")).toHaveTextContent(caption);
+    expect(!!view.container.querySelector(".listening svg")).toBe(hz === 0);
   }
 });
 

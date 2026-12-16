@@ -164,10 +164,74 @@ it("toggles playback with Space from sliders and pointer-clicked controls, but l
   expect(play).toHaveAttribute("aria-label", "Play ambient pad");
 });
 
+it("keeps Sa selectable without the strings while monitoring alone", async () => {
+  const view = renderHome();
+  const picker = view.getByRole("group", { name: "Sa tonic" });
+  const instrument = picker.parentElement;
+  const toggleMonitor = () => pressKey(document.body, { key: "m", code: "KeyM", altKey: true });
+
+  await toggleMonitor();
+  expect(picker).toBeVisible();
+  expect(instrument).toHaveClass("compact");
+  const original = view.getByRole("button", { name: "C4" });
+  const next = view.getByRole("button", { name: "A3" });
+  expect(original).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(next);
+  flush();
+  expect(original).toHaveAttribute("aria-pressed", "false");
+  expect(next).toHaveAttribute("aria-pressed", "true");
+
+  await pressSpace();
+  expect(instrument).not.toHaveClass("compact");
+  expect(next).toHaveAttribute("aria-pressed", "true");
+  await pressSpace();
+  expect(instrument).toHaveClass("compact");
+  await toggleMonitor();
+  expect(instrument).not.toHaveClass("compact");
+  expect(next).toHaveAttribute("aria-pressed", "true");
+});
+
+it("hides sound controls only while monitoring without playback", async () => {
+  const view = renderHome();
+  const controls = [
+    view.getByRole("button", { name: "Ambient, switch to Tanpura" }),
+    view.getByRole("button", { name: /switch to (major|minor)/ }),
+    view.getByRole("slider", { name: "Volume" }),
+  ];
+  const toggleMonitor = () => pressKey(document.body, { key: "m", code: "KeyM", altKey: true });
+
+  for (const control of controls) expect(control).toBeVisible();
+  await pressSpace();
+  for (const control of controls) expect(control).toBeVisible();
+  await toggleMonitor();
+  for (const control of controls) expect(control).toBeVisible();
+  await pressSpace();
+  for (const control of controls) expect(control).not.toBeVisible();
+  await pressSpace();
+  for (const control of controls) expect(control).toBeVisible();
+  await pressSpace();
+  await toggleMonitor();
+  for (const control of controls) expect(control).toBeVisible();
+});
+
+it("hides Tanpura tempo while monitoring alone and restores it when monitoring stops", async () => {
+  const view = renderHome();
+  fireEvent.click(view.getByRole("button", { name: "Ambient, switch to Tanpura" }));
+  flush();
+  const tempo = view.getByRole("slider", { name: "Tempo" });
+  const mic = view.getByRole("button", { name: "Pitch monitor" });
+  expect(tempo).toBeVisible();
+  fireEvent.click(mic);
+  flush();
+  expect(tempo).not.toBeVisible();
+  fireEvent.click(mic);
+  flush();
+  expect(tempo).toBeVisible();
+});
+
 it("toggles pitch monitoring with Option+M / Alt+M", async () => {
   const view = renderHome();
   const mic = view.getByRole("button", { name: "Pitch monitor" });
-  const tonicA = view.getByRole("button", { name: "A3" });
   expect(mic).toHaveAttribute("aria-keyshortcuts", "Alt+M");
   expect(mic).toHaveAttribute("aria-pressed", "false");
 
@@ -195,8 +259,8 @@ it("toggles pitch monitoring with Option+M / Alt+M", async () => {
   expect(mic).toHaveAttribute("aria-pressed", "true");
 
   // macOS Option+M reports key "µ" with code "KeyM"; works even from a focused button.
-  tonicA.focus();
-  const stop = await pressKey(tonicA, { key: "µ", code: "KeyM", altKey: true });
+  mic.focus();
+  const stop = await pressKey(mic, { key: "µ", code: "KeyM", altKey: true });
   expect(stop.defaultPrevented).toBe(true);
   expect(view.track.stop).toHaveBeenCalledOnce();
   expect(mic).toHaveAttribute("aria-pressed", "false");

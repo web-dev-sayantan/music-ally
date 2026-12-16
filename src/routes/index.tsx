@@ -43,6 +43,7 @@ export default function Home() {
   const drone = createDrone(setState);
   const [mic, setMic] = createSignal<VoiceState>("idle");
   const monitoring = () => mic() === "starting" || mic() === "listening";
+  const monitorOnly = () => monitoring() && state() !== "playing";
   const [reading, setReading] = createSignal(quiet);
   const thread = createThread(setReading);
   let canvas!: HTMLCanvasElement;
@@ -213,7 +214,7 @@ export default function Home() {
           </button>
           <MonitorToggle pressed={monitoring()} keyshortcuts="Alt+M" change={toggleMonitoring} />
         </div>
-        <div class="instrument">
+        <div class={["instrument", { compact: monitorOnly() }]}>
           <div class="strings" role="group" aria-label="Sa tonic">
             <For each={notes}>
               {(note, i) => (
@@ -239,7 +240,7 @@ export default function Home() {
             </For>
           </div>
         </div>
-        <div class="levels">
+        <div class="levels" hidden={monitorOnly()}>
           <div class="sound-controls">
             <button
               class="swap sound"
