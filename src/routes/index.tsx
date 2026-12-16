@@ -240,6 +240,7 @@ export default function Home() {
       </div>
       <div class="monitor-layer">
         <Monitor
+          sa={tonicHz(tonic())}
           canvas={(el) => {
             canvas = el;
           }}

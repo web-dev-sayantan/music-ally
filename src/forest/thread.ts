@@ -3,9 +3,8 @@ import type { Frame } from "./voice";
 
 export const span = 24;
 const initialBase = -12;
-export const guideSteps = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24];
-export type Reading = { note: string; hint: string; base: number; step: number };
-export const quiet: Reading = { note: "", hint: "", base: initialBase, step: NaN };
+export type Reading = { note: string; hz: number; hint: string; base: number; step: number };
+export const quiet: Reading = { note: "", hz: 0, hint: "", base: initialBase, step: NaN };
 
 export function createThread(read: (value: Reading) => void) {
   const times = new Float64Array(256),
@@ -14,6 +13,13 @@ export function createThread(read: (value: Reading) => void) {
     base = initialBase,
     lastRead = -Infinity,
     lastVoiced = -Infinity;
+  let framed = false,
+    edge = 0,
+    edgeSince = 0,
+    target = initialBase,
+    from = initialBase,
+    movedAt = 0;
+  let reduced: MediaQueryList | undefined;
   let pending = 0,
     candidate = NaN,
     since = 0;
@@ -21,6 +27,7 @@ export function createThread(read: (value: Reading) => void) {
   function update(value: Reading) {
     if (
       displayed.note === value.note &&
+      displayed.hz === value.hz &&
       displayed.hint === value.hint &&
       displayed.base === value.base
     )
@@ -38,7 +45,9 @@ export function createThread(read: (value: Reading) => void) {
   }
   function reset() {
     end = 0;
-    base = initialBase;
+    base = target = from = initialBase;
+    framed = false;
+    edge = 0;
     lastRead = lastVoiced = -Infinity;
     candidate = NaN;
     update(quiet);
@@ -57,10 +66,30 @@ export function createThread(read: (value: Reading) => void) {
         candidate = step;
         since = time;
       }
-      // Keep the shared octave in view when a singer crosses an outer Sa.
-      if (value < base - 0.75) base = 12 * Math.floor(value / 12);
-      else if (value > base + span + 0.75) base = 12 * Math.ceil(value / 12) - span;
-      if (time - lastRead >= 0.1 || base !== displayed.base) {
+      // A glide can cross several notes while staying near the same edge.
+      const side = value < target + 3 ? -1 : value > target + span - 3 ? 1 : 0;
+      if (edge !== side) {
+        edge = side;
+        edgeSince = time;
+      }
+      if ((!framed && time - since >= 0.18) || (edge && time - edgeSince >= 0.3)) {
+        from = base;
+        target = step - span / 2;
+        movedAt = time;
+        framed = true;
+        edge = 0;
+      }
+    } else {
+      candidate = NaN;
+      edge = 0;
+    }
+    if (base !== target) {
+      const t = reduced?.matches ? 1 : Math.min(1, (time - movedAt) / 0.32);
+      base = t === 1 ? target : from + (target - from) * t * t * (3 - 2 * t);
+    }
+    if (hz) {
+      const step = candidate;
+      if (time - lastRead >= 0.1) {
         lastRead = time;
         const cents = (value - step) * 100;
         const hint =
@@ -71,21 +100,21 @@ export function createThread(read: (value: Reading) => void) {
               : cents < 0
                 ? "↑ A little higher"
                 : "↓ A little lower";
-        update({ note: swar(step), hint, base, step });
+        update({ note: swar(step), hz: Math.round(hz * 10) / 10, hint, base, step });
       }
     } else {
-      candidate = NaN;
       if (time - lastVoiced > 0.18 && lastRead !== -Infinity) {
         update({ ...quiet, base });
         lastRead = -Infinity;
       }
     }
+    if (base !== displayed.base) update({ ...displayed, base });
     schedule();
   }
   function attach(canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let w = 0,
       h = 0,
       gradient: CanvasGradient,
@@ -122,7 +151,7 @@ export function createThread(read: (value: Reading) => void) {
           prev = Infinity;
           continue;
         }
-        if (reduced.matches) break;
+        if (reduced?.matches) break;
         if (prev - t < 0.05) ctx.lineTo(x, pos);
         else ctx.moveTo(x, pos);
         prev = t;

@@ -1,4 +1,6 @@
 .plot {
+  container-type: size;
+  --labels: 86px;
   position: absolute;
   top: 17%;
   left: 6%;
@@ -18,7 +20,7 @@
   opacity: 0.82;
 }
 .pitch-row span {
-  width: 31px;
+  width: calc(var(--labels) - 10px);
   text-align: right;
 }
 .pitch-row:after {
@@ -43,15 +45,15 @@
 .plot canvas {
   color: var(--line);
   position: absolute;
-  left: 41px;
+  left: var(--labels);
   top: -10%;
   height: 120%;
-  width: calc(100% - 41px);
+  width: calc(100% - var(--labels));
 }
 .axis {
   position: absolute;
   top: calc(100% + 18px);
-  left: 41px;
+  left: var(--labels);
   right: 0;
   display: flex;
   justify-content: space-between;
@@ -351,22 +353,54 @@
   }
 }
 
-@media (max-height: 980px), (max-width: 720px) {
-  .plot {
-    --labels: 67px;
-  }
-  .pitch-row span {
-    width: calc(var(--labels) - 10px);
-  }
-  .pitch-row.offset span {
-    width: calc(var(--labels) - 40px);
-  }
+.pitch-row small {
+  display: inline-block;
+  width: 36px;
+  font: 12px system-ui;
+  opacity: 0.8;
+}
+.pitch-row.altered:not(.active) {
+  display: none;
+}
+.frequency {
+  margin-top: 8px;
+  white-space: nowrap;
+  font: 16px system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.frequency strong {
+  color: var(--line);
+}
+@container (240px <= height < 480px) {
+  .pitch-row,
   .plot canvas,
   .plot .axis {
-    left: var(--labels);
+    --labels: 144px;
   }
-  .plot canvas {
-    width: calc(100% - var(--labels));
+  .pitch-row {
+    font-size: 13px;
+  }
+  .pitch-row.offset span {
+    width: 66px;
+  }
+  .pitch-row.adjacent:has(~ .active.altered) span,
+  .pitch-row.active.altered ~ .adjacent span {
+    visibility: hidden;
+  }
+}
+@container (height < 240px) {
+  .pitch-row:not(.anchor, .active) span,
+  .pitch-row.adjacent span {
+    visibility: hidden;
+  }
+}
+@media (max-width: 720px), (max-height: 519px) {
+  .frequency {
+    font-size: 13px;
+    margin-top: 0;
+  }
+  .reading .caption {
+    margin-top: 4px;
   }
 }
 
