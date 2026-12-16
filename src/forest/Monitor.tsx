@@ -28,6 +28,13 @@ export function MonitorToggle(props: { pressed: boolean; change: (value: boolean
   );
 }
 
+const tuningHints = {
+  "": "",
+  tuned: "In tune",
+  higher: "↑ A little higher",
+  lower: "↓ A little lower",
+};
+
 export function Monitor(props: {
   reading: Reading;
   sa: number;
@@ -77,7 +84,7 @@ export function Monitor(props: {
           <span>Now</span>
         </div>
       </div>
-      <div class="reading">
+      <div class="reading" data-tuning={props.reading.hint}>
         <div class="swar">{props.reading.note}</div>
         <div>
           {props.reading.note && (
@@ -89,7 +96,7 @@ export function Monitor(props: {
             {props.starting
               ? "Allow microphone access"
               : props.reading.note
-                ? props.reading.hint
+                ? tuningHints[props.reading.hint]
                 : "Listening…"}
           </div>
         </div>

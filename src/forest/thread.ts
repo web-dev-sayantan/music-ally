@@ -3,7 +3,13 @@ import type { Frame } from "./voice";
 
 export const span = 24;
 const initialBase = -12;
-export type Reading = { note: string; hz: number; hint: string; base: number; step: number };
+export type Reading = {
+  note: string;
+  hz: number;
+  hint: "" | "tuned" | "higher" | "lower";
+  base: number;
+  step: number;
+};
 export const quiet: Reading = { note: "", hz: 0, hint: "", base: initialBase, step: NaN };
 
 export function createThread(read: (value: Reading) => void) {
@@ -96,10 +102,10 @@ export function createThread(read: (value: Reading) => void) {
           time - since < 0.12
             ? ""
             : Math.abs(cents) <= 20
-              ? "In tune"
+              ? "tuned"
               : cents < 0
-                ? "↑ A little higher"
-                : "↓ A little lower";
+                ? "higher"
+                : "lower";
         update({ note: swar(step), hz: Math.round(hz * 10) / 10, hint, base, step });
       }
     } else {

@@ -76,7 +76,7 @@ it("settles on a swar, clears silence and resets after retuning", () => {
   const read = vi.fn(),
     thread = createThread(read);
   for (let i = 0; i < 36; i++) thread.push({ time: i / 60, hz: 110 }, 220);
-  expect(read).toHaveBeenLastCalledWith(expect.objectContaining({ base: -24, hint: "In tune" }));
+  expect(read).toHaveBeenLastCalledWith(expect.objectContaining({ base: -24, hint: "tuned" }));
   thread.push({ time: 0.9, hz: 0 }, 220);
   expect(read.mock.lastCall![0].note).toBe("");
   thread.reset();
@@ -89,7 +89,7 @@ it("centers a sustained note and keeps Sa fixed across both octaves", () => {
   const sa = tonicHz("C");
   for (let i = 0; i < 40; i++) thread.push({ time: i / 60, hz: 330.1 }, sa);
   const reading = read.mock.lastCall![0];
-  expect(reading).toMatchObject({ note: "Ga", base: -8, step: 4, hz: 330.1, hint: "In tune" });
+  expect(reading).toMatchObject({ note: "Ga", base: -8, step: 4, hz: 330.1, hint: "tuned" });
   const view = render(() => (
     <Monitor sa={sa} reading={reading} starting={false} playing={false} canvas={() => {}} />
   ));
@@ -132,7 +132,7 @@ it("uses the selected tonic for altered swars and keeps the measured pitch", () 
     const sa = tonicHz(tonic);
     for (let i = 0; i < 40; i++) thread.push({ time: i / 60, hz: 282 }, sa);
     const reading = read.mock.lastCall![0];
-    expect(reading).toMatchObject({ note, hint: "↓ A little lower" });
+    expect(reading).toMatchObject({ note, hint: "lower" });
     const view = render(() => (
       <Monitor sa={sa} reading={reading} starting={false} playing={false} canvas={() => {}} />
     ));
@@ -165,4 +165,24 @@ it("moves the guides with the trace and clears live details on silence", () => {
   expect(view.container.querySelector(".frequency")).toBeNull();
   expect(view.container.querySelector(".active")).toBeNull();
   expect(view.getByText("Listening…")).toBeVisible();
+});
+
+it("keeps the tuning color and caption in sync and clears them on silence", () => {
+  const [reading, setReading] = createSignal(quiet);
+  const thread = createThread(setReading);
+  const view = render(() => (
+    <Monitor sa={220} reading={reading()} starting={false} playing={false} canvas={() => {}} />
+  ));
+  let tick = 0;
+  for (const [hz, tone, caption] of [
+    [220, "tuned", "In tune"],
+    [216, "higher", "↑ A little higher"],
+    [224, "lower", "↓ A little lower"],
+    [0, "", "Listening…"],
+  ] as const) {
+    for (let i = 0; i < 24; i++) thread.push({ time: tick++ / 60, hz }, 220);
+    flush();
+    expect(view.container.querySelector(".reading")).toHaveAttribute("data-tuning", tone);
+    expect(view.container.querySelector(".caption")).toHaveTextContent(caption);
+  }
 });
