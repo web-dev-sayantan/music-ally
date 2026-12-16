@@ -1,6 +1,6 @@
 .plot {
   container-type: size;
-  --labels: 96px;
+  --labels: 88px;
   position: absolute;
   top: 17%;
   left: 6%;
@@ -21,7 +21,7 @@
 }
 .pitch-row span {
   display: grid;
-  grid-template-columns: 1fr 32px;
+  grid-template-columns: 1fr 28px;
   align-items: center;
   column-gap: 6px;
   white-space: nowrap;
@@ -55,16 +55,6 @@
   height: 120%;
   width: calc(100% - var(--labels));
 }
-.axis {
-  position: absolute;
-  top: calc(100% + 18px);
-  left: var(--labels);
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  font: 13px system-ui;
-  opacity: 0.8;
-}
 .reading {
   position: absolute;
   top: 39%;
@@ -73,22 +63,22 @@
   text-align: center;
 }
 .reading[data-tuning="tuned"] {
-  --feedback: #28583f;
+  --feedback: #126442;
 }
 .reading[data-tuning="higher"] {
-  --feedback: #36516e;
+  --feedback: #234e8a;
 }
 .reading[data-tuning="lower"] {
-  --feedback: #844433;
+  --feedback: #993a22;
 }
 .night .reading[data-tuning="tuned"] {
-  --feedback: #c8f2d9;
+  --feedback: #91efbe;
 }
 .night .reading[data-tuning="higher"] {
-  --feedback: #d2e7ff;
+  --feedback: #a5d5ff;
 }
 .night .reading[data-tuning="lower"] {
-  --feedback: #ffdac4;
+  --feedback: #ffb994;
 }
 .reading :is(.swar, .caption) {
   color: var(--feedback, var(--ink));
@@ -259,7 +249,8 @@
   }
   .plot {
     top: clamp(144px, 21%, 175px);
-    bottom: calc(var(--controls-bottom) + var(--controls-height) + 76px);
+    bottom: calc(var(--controls-bottom) + var(--controls-height) + 52px);
+    --labels: 78px;
     width: 92%;
     left: 3%;
     font-size: 14px;
@@ -327,9 +318,6 @@
   .levels input {
     height: 34px;
   }
-  .axis {
-    font-size: 11px;
-  }
 }
 @media (max-width: 390px) {
   .forest header {
@@ -378,14 +366,10 @@
     max-width: 37vw;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .axis {
-    visibility: hidden;
-  }
-}
 
 .pitch-row small {
-  font: 12px system-ui;
+  text-align: left;
+  font: 12px/1 system-ui;
   opacity: 0.8;
 }
 .pitch-row.altered:not(.active) {
@@ -400,20 +384,14 @@
 .frequency strong {
   color: var(--line);
 }
-@container (240px <= height < 480px) {
-  .pitch-row,
-  .plot canvas,
-  .plot .axis {
-    --labels: 144px;
-  }
+@container (height < 480px) {
   .pitch-row {
     font-size: 13px;
   }
-  .pitch-row.offset span {
-    flex-basis: 66px;
-  }
-  .pitch-row.adjacent:has(~ .active.altered) span,
-  .pitch-row.active.altered ~ .adjacent span {
+}
+@container (height < 360px) {
+  .pitch-row.closePair:not(.active) span,
+  .pitch-row.adjacent span {
     visibility: hidden;
   }
 }
@@ -455,14 +433,10 @@
   }
   .plot {
     top: 55px;
-    bottom: calc(var(--controls-bottom) + var(--controls-height) + 32px);
+    bottom: calc(var(--controls-bottom) + var(--controls-height) + 22px);
     font-size: 12px;
     left: 3%;
     width: 58%;
-  }
-  .axis {
-    top: calc(100% + 8px);
-    font-size: 10px;
   }
   .swar {
     font-size: 42px;

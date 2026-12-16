@@ -62,7 +62,7 @@ export function Monitor(props: {
                   {
                     anchor: [0, 7].includes(degree(step)),
                     altered: [1, 3, 6, 8, 10].includes(degree(step)),
-                    offset: [4, 11].includes(degree(step)),
+                    closePair: [4, 11].includes(degree(step)),
                     center: step === 0,
                     active: props.reading.step === step,
                     adjacent: Math.abs(props.reading.step - step) === 1,
@@ -79,10 +79,6 @@ export function Monitor(props: {
           </For>
         </div>
         <canvas ref={props.canvas} />
-        <div class="axis">
-          <span>4 sec ago</span>
-          <span>Now</span>
-        </div>
       </div>
       <div class="reading" data-tuning={props.reading.hint}>
         <div class="swar">{props.reading.note}</div>
