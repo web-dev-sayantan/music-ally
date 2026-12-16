@@ -397,7 +397,7 @@
 }
 .drone-status {
   position: absolute;
-  bottom: 105%;
+  bottom: calc(100% + 35px);
   width: 100%;
   text-align: center;
   text-shadow: 0 1px 4px #111328;
@@ -477,20 +477,24 @@
   border-radius: 2px;
 }
 .levels {
+  display: grid;
+  gap: 6px;
   width: clamp(155px, 21vw, 270px);
   font-size: clamp(16px, 1.7vw, 22px);
   font-variant-numeric: tabular-nums;
   text-shadow: 0 1px 4px #111328;
 }
-.levels label {
+.levels > label,
+.sound-setting > label {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
 }
-.levels span {
+.levels > label span,
+.sound-setting > label span {
   color: var(--gold);
 }
-.levels input {
+.levels input[type="range"] {
   grid-column: 1 / -1;
   width: 100%;
   height: 40px;
@@ -520,7 +524,7 @@
   outline-color: white;
   outline-offset: 10px;
 }
-@media (max-width: 720px) and (min-height: 520px) {
+@media (max-width: 720px) and (orientation: portrait) {
   .practice {
     --size: clamp(62px, 10svh, 80px);
     display: grid;
@@ -532,10 +536,7 @@
   .levels {
     width: 53vw;
   }
-  .strings {
-    width: 93vw;
-    grid-area: 1/1/2/3;
-  }
+
   .string span {
     font-size: clamp(14px, 4.3vw, 21px);
   }
@@ -546,7 +547,8 @@
     background: linear-gradient(transparent, var(--base) 53%);
   }
 }
-@media (max-height: 519px) {
+@media (max-height: 519px) and (orientation: landscape),
+  (max-width: 720px) and (orientation: landscape) {
   .practice {
     --size: min(15vw, 66px);
     gap: 2vw;
@@ -558,7 +560,7 @@
   .string span {
     font-size: min(3.6vw, 17px);
   }
-  .levels input {
+  .levels input[type="range"] {
     height: 32px;
   }
   .levels {
@@ -615,5 +617,49 @@
     to {
       translate: -50% calc(-50% + var(--size) * var(--length) * 0.42);
     }
+  }
+}
+.instrument {
+  position: relative;
+}
+.swap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+  min-height: 40px;
+  color: var(--gold);
+  font-size: clamp(12px, 8.2cqi, 17px);
+  text-shadow: 0 1px 4px #111328;
+  white-space: nowrap;
+}
+.swap svg {
+  opacity: 0.78;
+  width: 1em;
+  height: 1em;
+}
+.swap:hover svg {
+  opacity: 1;
+}
+.sound-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.levels {
+  container-type: inline-size;
+}
+
+.practice:not(.ambient) .chord,
+.ambient .sound-setting {
+  display: none;
+}
+@media (max-height: 519px) and (orientation: landscape),
+  (max-width: 720px) and (orientation: landscape) {
+  .swap {
+    min-height: 32px;
+  }
+  .levels {
+    gap: 2px;
   }
 }

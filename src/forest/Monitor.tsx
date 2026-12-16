@@ -3,11 +3,16 @@ import { createMemo, For } from "solid-js";
 import { swar, westernNote } from "./pitch";
 import { span, type Reading } from "./thread";
 
-export function MonitorToggle(props: { pressed: boolean; change: (value: boolean) => void }) {
+export function MonitorToggle(props: {
+  pressed: boolean;
+  change: (value: boolean) => void;
+  keyshortcuts?: string;
+}) {
   return (
     <Toggle
       class="mic"
       aria-label="Pitch monitor"
+      aria-keyshortcuts={props.keyshortcuts}
       pressed={props.pressed}
       data-agent-confirm="Changes microphone access"
       onPressedChange={props.change}
