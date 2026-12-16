@@ -186,3 +186,40 @@ it("keeps the tuning color and caption in sync and clears them on silence", () =
     expect(view.container.querySelector(".caption")).toHaveTextContent(caption);
   }
 });
+
+it("skips unavailable canvas colors and stale resize callbacks", () => {
+  const canvas = document.createElement("canvas");
+  document.body.append(canvas);
+  Object.defineProperties(canvas, { clientWidth: { value: 300 }, clientHeight: { value: 160 } });
+  const addColorStop = vi.fn();
+  const context = { setTransform: vi.fn(), createLinearGradient: () => ({ addColorStop }) };
+  Object.defineProperty(canvas, "getContext", { value: () => context });
+  let resize!: () => void;
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(callback: () => void) {
+        resize = callback;
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  vi.stubGlobal("requestAnimationFrame", () => 1);
+  vi.stubGlobal("cancelAnimationFrame", vi.fn());
+  let color = "";
+  vi.stubGlobal("getComputedStyle", () => ({ color }));
+  const detach = createThread(vi.fn()).attach(canvas);
+  expect(addColorStop).not.toHaveBeenCalled();
+  color = "rgb(255, 225, 154)";
+  resize();
+  expect(addColorStop).toHaveBeenLastCalledWith(0.72, color);
+  canvas.remove();
+  resize();
+  document.body.append(canvas);
+  detach?.();
+  resize();
+  canvas.remove();
+  expect(addColorStop).toHaveBeenCalledTimes(2);
+});

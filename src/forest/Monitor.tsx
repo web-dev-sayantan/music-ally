@@ -43,11 +43,11 @@ export function Monitor(props: {
   playing: boolean;
 }) {
   const note = () => (props.reading.note ? westernNote(props.sa, props.reading.step) : "");
-  const guides = createMemo(() => {
+  const guides = createMemo<number[]>((previous) => {
     const first = Math.ceil(props.reading.base);
-    return Array.from({ length: span + 1 }, (_, i) => first + i).filter(
-      (step) => step <= props.reading.base + span,
-    );
+    const last = Math.floor(props.reading.base + span);
+    if (previous?.[0] === first && previous.at(-1) === last) return previous;
+    return Array.from({ length: last - first + 1 }, (_, i) => first + i);
   });
   const degree = (step: number) => ((step % 12) + 12) % 12;
   return (

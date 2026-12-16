@@ -125,20 +125,25 @@ export function createThread(read: (value: Reading) => void) {
       h = 0,
       gradient: CanvasGradient,
       ink = "";
+    let disposed = false;
     function resize() {
+      if (disposed || !canvas.isConnected) return;
+      const color = getComputedStyle(canvas).color;
+      if (!color || !canvas.clientWidth || !canvas.clientHeight) return;
       const ratio = Math.min(devicePixelRatio, 2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = Math.round(w * ratio);
       canvas.height = Math.round(h * ratio);
       ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
-      ink = getComputedStyle(canvas).color;
+      ink = color;
       gradient = ctx!.createLinearGradient(0, 0, w, 0);
       gradient.addColorStop(0, "transparent");
       gradient.addColorStop(0.72, ink);
       schedule();
     }
     paint = () => {
+      if (!ink || !canvas.isConnected) return;
       ctx.clearRect(0, 0, w, h);
       if (!end) return;
       const now = times[(end - 1) % 256];
@@ -182,6 +187,7 @@ export function createThread(read: (value: Reading) => void) {
     observer.observe(canvas);
     resize();
     return () => {
+      disposed = true;
       observer.disconnect();
       cancelAnimationFrame(pending);
       pending = 0;
