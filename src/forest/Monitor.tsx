@@ -64,7 +64,7 @@ export function Monitor(props: {
                 style={{ top: ((span + props.reading.base - step) / span) * 100 + "%" }}
               >
                 <span>
-                  {swar(step)}
+                  <bdi>{swar(step)}</bdi>
                   <small>{westernNote(props.sa, step)}</small>
                 </span>
               </div>

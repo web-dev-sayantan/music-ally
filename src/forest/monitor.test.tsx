@@ -2,6 +2,7 @@ import { createSignal, flush } from "solid-js";
 import { createAgent } from "@ui-sdk/solid/agent";
 import { render, cleanup } from "@solidjs/testing-library";
 import { afterEach, expect, it, vi } from "vite-plus/test";
+import { swar, westernNote } from "./pitch";
 import { tonicHz } from "./drone";
 import { Monitor, MonitorToggle } from "./Monitor";
 import { createVoice } from "./voice";
@@ -151,6 +152,12 @@ it("moves the guides with the trace and clears live details on silence", () => {
     thread.push({ time: i / 60, hz: 440 }, 220);
     flush();
   }
+  const rows = view.container.querySelectorAll(".pitch-row");
+  expect(rows).toHaveLength(25);
+  rows.forEach((row, step) => {
+    expect(row.textContent).toBe(swar(step) + westernNote(220, step));
+    expect(row.querySelector("bdi")?.textContent).toBe(swar(step));
+  });
   expect(view.container.querySelector(".active")).toHaveStyle({ top: "50%" });
   expect(view.container.querySelector(".active")).toHaveTextContent("Sa′A4");
   thread.push({ time: 1, hz: 0 }, 220);

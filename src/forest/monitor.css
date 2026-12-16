@@ -1,6 +1,6 @@
 .plot {
   container-type: size;
-  --labels: 86px;
+  --labels: 96px;
   position: absolute;
   top: 17%;
   left: 6%;
@@ -20,7 +20,12 @@
   opacity: 0.82;
 }
 .pitch-row span {
-  width: calc(var(--labels) - 10px);
+  display: grid;
+  grid-template-columns: 1fr 32px;
+  align-items: center;
+  column-gap: 6px;
+  white-space: nowrap;
+  flex: 0 0 calc(var(--labels) - 10px);
   text-align: right;
 }
 .pitch-row:after {
@@ -354,8 +359,6 @@
 }
 
 .pitch-row small {
-  display: inline-block;
-  width: 36px;
   font: 12px system-ui;
   opacity: 0.8;
 }
@@ -381,7 +384,7 @@
     font-size: 13px;
   }
   .pitch-row.offset span {
-    width: 66px;
+    flex-basis: 66px;
   }
   .pitch-row.adjacent:has(~ .active.altered) span,
   .pitch-row.active.altered ~ .adjacent span {
