@@ -1,4 +1,6 @@
 .plot {
+  container-type: size;
+  --labels: 88px;
   position: absolute;
   top: 17%;
   left: 6%;
@@ -18,7 +20,12 @@
   opacity: 0.82;
 }
 .pitch-row span {
-  width: 31px;
+  display: grid;
+  grid-template-columns: 1fr 28px;
+  align-items: center;
+  column-gap: 6px;
+  white-space: nowrap;
+  flex: 0 0 calc(var(--labels) - 10px);
   text-align: right;
 }
 .pitch-row:after {
@@ -43,20 +50,10 @@
 .plot canvas {
   color: var(--line);
   position: absolute;
-  left: 41px;
+  left: var(--labels);
   top: -10%;
   height: 120%;
-  width: calc(100% - 41px);
-}
-.axis {
-  position: absolute;
-  top: calc(100% + 18px);
-  left: 41px;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  font: 13px system-ui;
-  opacity: 0.8;
+  width: calc(100% - var(--labels));
 }
 .reading {
   position: absolute;
@@ -64,6 +61,32 @@
   left: 79%;
   transform: translateX(-50%);
   text-align: center;
+}
+.reading[data-tuning="tuned"] {
+  --feedback: #126442;
+}
+.reading[data-tuning="higher"] {
+  --feedback: #234e8a;
+}
+.reading[data-tuning="lower"] {
+  --feedback: #993a22;
+}
+.night .reading[data-tuning="tuned"] {
+  --feedback: #91efbe;
+}
+.night .reading[data-tuning="higher"] {
+  --feedback: #a5d5ff;
+}
+.night .reading[data-tuning="lower"] {
+  --feedback: #ffb994;
+}
+.reading :is(.swar, .caption) {
+  color: var(--feedback, var(--ink));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reading :is(.swar, .caption) {
+    transition: color 160ms ease-out;
+  }
 }
 .swar {
   font-size: clamp(64px, min(8vw, 10svh), 110px);
@@ -235,7 +258,8 @@
   }
   .plot {
     top: clamp(144px, 21%, 175px);
-    bottom: calc(var(--controls-bottom) + var(--controls-height) + 42px);
+    bottom: calc(var(--controls-bottom) + var(--controls-height) + 52px);
+    --labels: 78px;
     width: 92%;
     left: 3%;
     font-size: 14px;
@@ -311,9 +335,6 @@
   .drone-status {
     bottom: 100%;
   }
-  .axis {
-    font-size: 11px;
-  }
 }
 @media (max-width: 390px) {
   .forest header {
@@ -359,28 +380,48 @@
     max-width: 37vw;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .axis {
+
+.pitch-row small {
+  text-align: left;
+  font: 12px/1 system-ui;
+  opacity: 0.8;
+}
+.pitch-row.altered:not(.active) {
+  display: none;
+}
+.frequency {
+  margin-top: 8px;
+  white-space: nowrap;
+  font: 16px system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.frequency strong {
+  color: var(--line);
+}
+@container (height < 480px) {
+  .pitch-row {
+    font-size: 13px;
+  }
+}
+@container (height < 360px) {
+  .pitch-row.closePair:not(.active) span,
+  .pitch-row.adjacent span {
     visibility: hidden;
   }
 }
-
-@media (max-height: 980px), (max-width: 720px) {
-  .plot {
-    --labels: 67px;
+@container (height < 240px) {
+  .pitch-row:not(.anchor, .active) span,
+  .pitch-row.adjacent span {
+    visibility: hidden;
   }
-  .pitch-row span {
-    width: calc(var(--labels) - 10px);
+}
+@media (max-width: 720px), (max-height: 519px) {
+  .frequency {
+    font-size: 13px;
+    margin-top: 0;
   }
-  .pitch-row.offset span {
-    width: calc(var(--labels) - 40px);
-  }
-  .plot canvas,
-  .plot .axis {
-    left: var(--labels);
-  }
-  .plot canvas {
-    width: calc(100% - var(--labels));
+  .reading .caption {
+    margin-top: 4px;
   }
 }
 
@@ -407,14 +448,10 @@
   }
   .plot {
     top: 55px;
-    bottom: calc(var(--controls-bottom) + var(--controls-height) + 32px);
+    bottom: calc(var(--controls-bottom) + var(--controls-height) + 22px);
     font-size: 12px;
     left: 3%;
     width: 58%;
-  }
-  .axis {
-    top: calc(100% + 8px);
-    font-size: 10px;
   }
   .swar {
     font-size: 42px;

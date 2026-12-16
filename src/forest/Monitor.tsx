@@ -1,7 +1,7 @@
 import { Toggle } from "@ui-sdk/solid/toggle";
-import { For } from "solid-js";
-import { swar } from "./pitch";
-import { guideSteps, span, type Reading } from "./thread";
+import { createMemo, For } from "solid-js";
+import { swar, westernNote } from "./pitch";
+import { span, type Reading } from "./thread";
 
 export function MonitorToggle(props: {
   pressed: boolean;
@@ -33,60 +33,79 @@ export function MonitorToggle(props: {
   );
 }
 
+const tuningHints = {
+  "": "",
+  tuned: "In tune",
+  higher: "↑ A little higher",
+  lower: "↓ A little lower",
+};
+
 export function Monitor(props: {
   reading: Reading;
+  sa: number;
   canvas: (el: HTMLCanvasElement) => void;
   starting: boolean;
   playing: boolean;
 }) {
+  const note = () => (props.reading.note ? westernNote(props.sa, props.reading.step) : "");
+  const guides = createMemo<number[]>((previous) => {
+    const first = Math.ceil(props.reading.base);
+    const last = Math.floor(props.reading.base + span);
+    if (previous?.[0] === first && previous.at(-1) === last) return previous;
+    return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  });
+  const degree = (step: number) => ((step % 12) + 12) % 12;
   return (
     <div>
       <div class="plot" aria-hidden="true">
         <div>
-          <For each={guideSteps}>
+          <For each={guides()}>
             {(step) => (
               <div
                 class={[
                   "pitch-row",
                   {
-                    anchor: step % 12 === 0 || step % 12 === 7,
-                    offset: step % 12 === 4 || step % 12 === 11,
-                    center: step === 12,
-                    active: props.reading.step === props.reading.base + step,
+                    anchor: [0, 7].includes(degree(step)),
+                    altered: [1, 3, 6, 8, 10].includes(degree(step)),
+                    closePair: [4, 11].includes(degree(step)),
+                    center: step === 0,
+                    active: props.reading.step === step,
+                    adjacent: Math.abs(props.reading.step - step) === 1,
                   },
                 ]}
-                style={{ top: ((span - step) / span) * 100 + "%" }}
+                style={{ top: ((span + props.reading.base - step) / span) * 100 + "%" }}
               >
-                <span>{swar(props.reading.base + step)}</span>
+                <span>
+                  <bdi>{swar(step)}</bdi>
+                  <small>{westernNote(props.sa, step)}</small>
+                </span>
               </div>
             )}
           </For>
         </div>
         <canvas ref={props.canvas} />
-        <div class="axis">
-          <span>4 sec ago</span>
-          <span>Now</span>
-        </div>
       </div>
-      <div class="reading">
+      <div class="reading" data-tuning={props.reading.hint}>
         <div class="swar">{props.reading.note}</div>
-        <div class="caption">
-          {props.starting
-            ? "Allow microphone access"
-            : props.reading.note
-              ? props.reading.hint
-              : "Listening…"}
+        <div>
+          {props.reading.note && (
+            <div class="frequency">
+              <strong>{note()}</strong> · {props.reading.hz.toFixed(1)} Hz
+            </div>
+          )}
+          <div class="caption">
+            {props.starting
+              ? "Allow microphone access"
+              : props.reading.note
+                ? tuningHints[props.reading.hint]
+                : "Listening…"}
+          </div>
         </div>
         <span class="sr-only" aria-live="polite">
-          {props.reading.hint ? props.reading.note : ""}
+          {props.reading.hint ? props.reading.note + " " + note() : ""}
         </span>
       </div>
-      {
-        props.playing && <div class="mic-tip">
-          Use headphones for better monitoring.
-        </div>
-      }
-
+      {props.playing && <div class="mic-tip">Use headphones for better monitoring.</div>}
     </div>
   );
 }

@@ -45,3 +45,9 @@ export function swar(step: number) {
 export function relativePitch(hz: number, sa: number) {
   return 12 * Math.log2(hz / sa);
 }
+
+const westernNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+export function westernNote(sa: number, step: number) {
+  const midi = 69 + Math.round(relativePitch(sa, 440)) + step;
+  return westernNames[midi % 12] + (Math.floor(midi / 12) - 1);
+}

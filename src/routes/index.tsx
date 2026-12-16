@@ -211,11 +211,7 @@ export default function Home() {
               />
             </svg>
           </button>
-          <MonitorToggle
-            pressed={monitoring()}
-            keyshortcuts="Alt+M"
-            change={toggleMonitoring}
-          />
+          <MonitorToggle pressed={monitoring()} keyshortcuts="Alt+M" change={toggleMonitoring} />
         </div>
         <div class="instrument">
           <div class="strings" role="group" aria-label="Sa tonic">
@@ -312,6 +308,7 @@ export default function Home() {
       </div>
       <div class="monitor-layer">
         <Monitor
+          sa={tonicHz(tonic())}
           canvas={(el) => {
             canvas = el;
           }}
