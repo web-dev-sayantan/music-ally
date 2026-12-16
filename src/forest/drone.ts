@@ -1,4 +1,9 @@
+import { createAmbient, type Mode } from "./ambient";
+
+export type Sound = "ambient" | "tanpura";
 export const notes = ["F", "F♯", "G", "G♯", "A", "A♯", "B", "C", "C♯", "D", "D♯", "E"];
+// Match the audition level of the synthesized pad and the recorded Tanpura mix.
+const fullLevel = { ambient: 0.45, tanpura: 0.84 };
 const recordedSa = 235.6; // Measured in Acoustic Tanpura 10. See /tanpura-credits.txt.
 export const tonicHz = (note: string) =>
   220 * 2 ** ((notes.indexOf(note) - notes.indexOf("A")) / 12);
@@ -90,9 +95,14 @@ export function createDrone(onState: (state: DroneState) => void) {
   const getContext = () => (audio ??= new AudioContext());
   let loop: ReturnType<typeof loadLoop> | undefined;
   let active: Awaited<ReturnType<typeof loadLoop>> | undefined;
-  let rate = rateFor("C");
+  let pad: ReturnType<typeof createAmbient> | undefined;
+  let sound: Sound = "ambient";
+  let mode: Mode = "major";
+  let note = "C";
+  let rate = rateFor(note);
   let tempo = 1;
-  let volume = 0.84;
+  let volume = 1;
+  let playing = false;
   let pending = false;
   let generation = 0;
   let release: ReturnType<typeof setTimeout> | undefined;
@@ -100,8 +110,15 @@ export function createDrone(onState: (state: DroneState) => void) {
   function update(start = false) {
     active?.source.port.postMessage({ rate, tempo, start });
   }
-  function tune(note: string) {
-    if (!notes.includes(note)) return;
+  function setMode(next: Mode) {
+    if (mode === next) return;
+    mode = next;
+    if (playing && sound === "ambient") pad?.play(tonicHz(note), mode);
+  }
+  function tune(next: string) {
+    if (!notes.includes(next) || next === note) return;
+    note = next;
+    if (playing && sound === "ambient") pad?.play(tonicHz(note), mode);
     rate = rateFor(note);
     active?.retune(rate * recordedSa, false);
     update();
@@ -112,46 +129,70 @@ export function createDrone(onState: (state: DroneState) => void) {
   }
   function setVolume(percent: number) {
     // Keep full volume at the original mix level, with finer control near silence.
-    volume = 0.84 * (Math.min(100, Math.max(0, percent)) / 100) ** 2;
-    if (active && audio) active.gain.gain.setTargetAtTime(volume, audio.currentTime, 0.015);
+    volume = (Math.min(100, Math.max(0, percent)) / 100) ** 2;
+    if (playing && sound === "ambient") pad?.setVolume(volume * fullLevel.ambient);
+    if (active && audio)
+      active.gain.gain.setTargetAtTime(volume * fullLevel.tanpura, audio.currentTime, 0.015);
   }
   function syncState() {
-    if (active) onState(audio?.state === "running" ? "playing" : "paused");
+    if (playing) onState(audio?.state === "running" ? "playing" : "paused");
   }
 
+  function stop() {
+    generation++;
+    pending = false;
+    if (playing && sound === "ambient") pad?.stop();
+    playing = false;
+    if (active && audio) {
+      const { gain, source } = active;
+      gain.gain.setTargetAtTime(0, audio.currentTime, 0.035);
+      release = setTimeout(() => source.port.postMessage({ stop: true }), 300);
+      active = undefined;
+    }
+  }
+  async function setSound(next: Sound) {
+    if (next === sound) return;
+    const restart = pending || playing;
+    stop();
+    sound = next;
+    if (restart) await toggle();
+  }
   async function toggle() {
-    const request = ++generation;
-    if (pending || active) {
-      pending = false;
-      if (active && audio) {
-        const { gain, source } = active;
-        gain.gain.setTargetAtTime(0, audio.currentTime, 0.035);
-        release = setTimeout(() => source.port.postMessage({ stop: true }), 300);
-        active = undefined;
-      }
+    if (pending || playing) {
+      stop();
       onState("idle");
       return;
     }
+    const request = ++generation;
     pending = true;
     onState("starting");
     try {
       const context = getContext();
       context.onstatechange = syncState;
-      loop ??= context.audioWorklet
-        .addModule("/tanpura-processor.js")
-        .then(() => loadLoop(context))
-        .catch((error) => {
-          loop = undefined;
-          throw error;
-        });
-      const [player] = await Promise.all([loop, context.resume()]);
-      if (request !== generation) return;
-      clearTimeout(release);
-      active = player;
+      if (sound === "ambient") {
+        await context.resume();
+        if (request !== generation) return;
+        pad ??= createAmbient(context);
+        pad.setVolume(volume * fullLevel.ambient);
+        pad.play(tonicHz(note), mode);
+      } else {
+        loop ??= context.audioWorklet
+          .addModule("/tanpura-processor.js")
+          .then(() => loadLoop(context))
+          .catch((error) => {
+            loop = undefined;
+            throw error;
+          });
+        const [player] = await Promise.all([loop, context.resume()]);
+        if (request !== generation) return;
+        clearTimeout(release);
+        active = player;
+        player.retune(rate * recordedSa, true);
+        update(true);
+        player.gain.gain.setTargetAtTime(volume * fullLevel.tanpura, context.currentTime, 0.09);
+      }
       pending = false;
-      player.retune(rate * recordedSa, true);
-      update(true);
-      player.gain.gain.setTargetAtTime(volume, context.currentTime, 0.09);
+      playing = true;
       syncState();
     } catch {
       if (request !== generation) return;
@@ -160,15 +201,14 @@ export function createDrone(onState: (state: DroneState) => void) {
     }
   }
   function dispose() {
-    generation++;
+    stop();
+    pad = undefined;
     clearTimeout(release);
-    pending = false;
-    active = undefined;
     loop = undefined;
     if (!audio) return;
     audio.onstatechange = null;
     void audio.close();
     audio = undefined;
   }
-  return { getContext, toggle, tune, setTempo, setVolume, dispose };
+  return { getContext, toggle, setSound, setMode, tune, setTempo, setVolume, dispose };
 }

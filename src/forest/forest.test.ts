@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { forest } from "./art";
-import { createDrone, notes } from "./drone";
+import { createDrone, notes, tonicHz, type Sound } from "./drone";
 
 it.each([true, false])("renders a stable forest for portrait=%s", (portrait) => {
   const svg = new DOMParser().parseFromString(forest(portrait), "image/svg+xml");
@@ -16,7 +16,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setupDrone() {
+function setupDrone(sound: Sound = "tanpura") {
   const source = {
     channels: [] as Float32Array[],
     port: { postMessage: vi.fn() },
@@ -40,7 +40,23 @@ function setupDrone() {
     cancelScheduledValues: vi.fn(),
   });
   const filters: { type: string; frequency: ReturnType<typeof makeFrequency> }[] = [];
+  const connect = (target: AudioNode) => target;
+  const oscillator = () => ({
+    frequency: { value: 0 },
+    detune: { value: 0 },
+    setPeriodicWave: vi.fn(),
+    connect,
+    start: vi.fn(),
+    stop: vi.fn(),
+  });
   const context = {
+    sampleRate: 100,
+    createBuffer: () => ({ getChannelData: () => new Float32Array(500) }),
+    createOscillator: vi.fn(oscillator),
+    createStereoPanner: () => ({ pan: { value: 0 }, connect }),
+    createPeriodicWave: vi.fn(),
+    createConvolver: vi.fn(() => ({ connect })),
+
     createDelay: () => ({ delayTime: { value: 0 }, connect: vi.fn() }),
     createBiquadFilter: () => {
       const filter = {
@@ -65,7 +81,11 @@ function setupDrone() {
       getChannelData: () => samples,
     }),
     audioWorklet: { addModule: vi.fn().mockResolvedValue(undefined) },
-    createGain: vi.fn(() => ({ gain: { value: 0, setTargetAtTime: vi.fn() }, connect: vi.fn() })),
+    createGain: vi.fn(() => ({
+      gain: { value: 0, setTargetAtTime: vi.fn() },
+      connect,
+      disconnect: vi.fn(),
+    })),
   };
   vi.stubGlobal(
     "AudioContext",
@@ -76,7 +96,9 @@ function setupDrone() {
     },
   );
   const report = vi.fn();
-  return { drone: createDrone(report), source, context, report, filters };
+  const drone = createDrone(report);
+  if (sound === "tanpura") void drone.setSound(sound);
+  return { drone, source, context, report, filters };
 }
 
 it("loops the recording from middle C and retunes from F3 through E4", async () => {
@@ -190,5 +212,57 @@ it("loops four recorded cycles from the lead-in to lower Pa", async () => {
   expect(loop.length).toBe(1205);
   expect(loop[1189]).toBe(1379);
   expect(loop[1204]).toBeCloseTo(324.82, 0);
+  drone.dispose();
+});
+
+it("synthesizes all 24 chords with one room and releases every oscillator", async () => {
+  const { context, report, drone } = setupDrone("ambient");
+  expect(context.createConvolver).not.toHaveBeenCalled();
+  await drone.toggle();
+  expect(report).toHaveBeenLastCalledWith("playing");
+  const voices = () => context.createOscillator.mock.results.map((result) => result.value);
+  const pitches = () =>
+    voices()
+      .filter(
+        (v) => !v.stop.mock.calls.length && v.setPeriodicWave.mock.calls.length && !v.detune.value,
+      )
+      .map((v) => v.frequency.value);
+  expect(pitches()).toContainEqual(expect.closeTo(329.63));
+  for (const mode of ["major", "minor"] as const) {
+    drone.setMode(mode);
+    for (const note of notes) {
+      drone.tune(note);
+      const hz = tonicHz(note);
+      const third = mode === "major" ? 4 : 3;
+      expect(pitches()).toEqual(
+        [-12, 0, -5, third, 7, 12, 12 + third, 19].map((n) => expect.closeTo(hz * 2 ** (n / 12))),
+      );
+    }
+  }
+  expect(context.createConvolver).toHaveBeenCalledOnce();
+  expect(context.createPeriodicWave).toHaveBeenCalledOnce();
+  expect(fetch).not.toHaveBeenCalled();
+  expect(context.audioWorklet.addModule).not.toHaveBeenCalled();
+  await drone.toggle();
+  expect(voices().every((v) => v.stop.mock.calls.length === 1)).toBe(true);
+  drone.dispose();
+});
+
+it("ignores late Tanpura starts when switching back to Ambient or stopping", async () => {
+  const { drone, source, context, report } = setupDrone("ambient");
+  await drone.toggle();
+  const first = drone.setSound("tanpura");
+  await drone.setSound("ambient");
+  await first;
+  expect(source.port.postMessage).not.toHaveBeenCalled();
+  expect(report).toHaveBeenLastCalledWith("playing");
+  const second = drone.setSound("tanpura");
+  await drone.toggle();
+  await second;
+  expect(report).toHaveBeenLastCalledWith("idle");
+  expect(source.port.postMessage).not.toHaveBeenCalled();
+  await drone.toggle();
+  expect(source.port.postMessage).toHaveBeenCalledOnce();
+  expect(context.decodeAudioData).toHaveBeenCalledOnce();
   drone.dispose();
 });

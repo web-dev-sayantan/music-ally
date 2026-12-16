@@ -127,7 +127,12 @@
 .transport {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2vw, 32px);
+  --play-size: var(--size);
+  /* Keep the expanded ripple clear of the active monitor ring, even on hover. */
+  gap: calc(var(--play-size) * 0.25 + 16px);
+}
+.transport .play {
+  width: var(--play-size);
 }
 .mic {
   border: 1px solid #ffe3a490;
@@ -163,7 +168,7 @@
 .monitoring .strings {
   --size: clamp(68px, min(10vw, 12.8svh), 112px);
 }
-.monitoring .levels input {
+.monitoring .levels input[type="range"] {
   height: 35px;
 }
 .monitoring .levels {
@@ -196,7 +201,7 @@
   .string,
   .string:before,
   .string:after,
-  .levels input {
+  .levels input[type="range"] {
     transition:
       padding-top 0.6s,
       height 0.6s,
@@ -211,14 +216,18 @@
     width: 45vw;
   }
   .levels {
-    width: 21vw;
+    width: max(140px, 21vw);
   }
 }
-@media (max-width: 720px) and (min-height: 520px) {
+@media (max-width: 720px) and (orientation: portrait) {
   .forest {
-    --controls-height: 208px;
+    /* Allow space for the strings, note diameter and playback controls. */
+    --controls-height: calc(204px + 7.75vw);
     --controls-bottom: max(3%, env(safe-area-inset-bottom));
     min-height: 640px;
+  }
+  .forest.monitoring {
+    --controls-height: calc(184px + 7.75vw);
   }
   .forest header {
     top: 3%;
@@ -226,7 +235,7 @@
   }
   .plot {
     top: clamp(144px, 21%, 175px);
-    bottom: calc(var(--controls-bottom) + var(--controls-height) + 76px);
+    bottom: calc(var(--controls-bottom) + var(--controls-height) + 42px);
     width: 92%;
     left: 3%;
     font-size: 14px;
@@ -264,23 +273,23 @@
   }
   .practice {
     display: grid;
-    grid-template-rows: 88px 113px;
-    grid-template-columns: 44% 56%;
+    grid-template-rows: 1fr 126px;
+    grid-template-columns: 45% 55%;
     gap: 7px 0;
     justify-items: center;
   }
+  .instrument {
+    grid-area: 1/1/2/3;
+  }
   .strings {
     width: 93vw;
-    grid-area: 1/1/2/3;
   }
   .monitoring .strings {
     --size: 55px;
   }
   .transport {
-    gap: 17px;
-  }
-  .play {
-    width: clamp(54px, 16vw, 78px);
+    grid-area: 2 / 1;
+    --play-size: clamp(50px, 14vw, 60px);
   }
   .mic {
     width: 44px;
@@ -289,10 +298,18 @@
     font-size: 11px;
   }
   .levels {
-    width: 46vw;
+    width: 92%;
+    gap: 2px;
   }
-  .levels input {
-    height: 34px;
+  .levels input[type="range"],
+  .monitoring .levels input[type="range"] {
+    height: 28px;
+  }
+  .swap {
+    min-height: 36px;
+  }
+  .drone-status {
+    bottom: 100%;
   }
   .axis {
     font-size: 11px;
@@ -301,9 +318,6 @@
 @media (max-width: 390px) {
   .forest header {
     font-size: 17px;
-  }
-  .transport {
-    gap: 12px;
   }
   .mic {
     width: 40px;
@@ -321,7 +335,7 @@
 .mic-error:empty {
   display: none;
 }
-@media (max-width: 720px) and (min-height: 520px) {
+@media (max-width: 720px) and (orientation: portrait) {
   .mic-tip,
   .mic-error {
     top: auto;
@@ -370,10 +384,11 @@
   }
 }
 
-@media (max-height: 519px) and (orientation: landscape) {
+@media (max-width: 720px) and (orientation: landscape),
+  (max-height: 519px) and (orientation: landscape) {
   .forest {
     min-height: 320px;
-    --controls-height: 90px;
+    --controls-height: 112px;
     --controls-bottom: max(10px, env(safe-area-inset-bottom));
   }
   .forest header {
@@ -416,10 +431,7 @@
     inset: 56% 0 0;
   }
   .transport {
-    gap: 13px;
-  }
-  .play {
-    width: 52px;
+    --play-size: 52px;
   }
   .mic {
     width: 38px;
@@ -438,8 +450,8 @@
   .monitoring .levels {
     font-size: 13px;
   }
-  .levels input,
-  .monitoring .levels input {
+  .levels input[type="range"],
+  .monitoring .levels input[type="range"] {
     height: 26px;
   }
 }

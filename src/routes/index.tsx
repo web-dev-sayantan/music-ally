@@ -1,8 +1,9 @@
 import { Link, Title } from "@solidjs/meta";
+import { useShortcut } from "@ui-sdk/solid/shortcuts";
 import { createEffect, For, createSignal, onSettled } from "solid-js";
 import { forest } from "../forest/art";
-import { createDrone, notes, type DroneState } from "../forest/drone";
-import { tonicHz } from "../forest/drone";
+import { createDrone, notes, tonicHz, type Sound, type DroneState } from "../forest/drone";
+import type { Mode } from "../forest/ambient";
 import { Monitor, MonitorToggle } from "../forest/Monitor";
 import { createThread, quiet } from "../forest/thread";
 import { createVoice, type VoiceState } from "../forest/voice";
@@ -27,10 +28,16 @@ const sparkles = [
   [4, 29],
   [67, 18],
 ];
+const spaceControl =
+  'button, a[href], select, summary, input:not([type="range"]), [role="button"], [role="switch"], [role="checkbox"], [role="radio"], [role="link"], [role="tab"], [role="menuitem"], [role="option"]';
+
 export default function Home() {
   const [dark, setDark] = createSignal(false);
   const [portrait, setPortrait] = createSignal(false);
   const [state, setState] = createSignal<DroneState>("idle");
+  const [sound, setSound] = createSignal<Sound>("ambient");
+  const [mode, setMode] = createSignal<Mode>("major");
+  const ambient = () => sound() === "ambient";
   const [tonic, setTonic] = createSignal("C");
   const active = () => state() !== "idle" && state() !== "error";
   const drone = createDrone(setState);
@@ -57,7 +64,7 @@ export default function Home() {
   let practice!: HTMLDivElement;
   // Changing CSS durations mid-cycle jumps the strings to a different phase.
   createEffect(
-    () => (state() === "playing" ? tempo() : undefined),
+    () => (state() === "playing" ? (ambient() ? 32 : tempo()) : undefined),
     (speed) => {
       if (speed === undefined) return;
       const frame = requestAnimationFrame(() => {
@@ -72,7 +79,7 @@ export default function Home() {
     ({
       idle: "",
       starting: "Starting…",
-      playing: `Playing Sa · ${tonic()}`,
+      playing: ambient() ? `Playing ${tonic()} ${mode()} ambient pad` : `Playing Sa · ${tonic()}`,
       paused: "Audio paused",
       error: "Couldn’t play audio",
     })[state()];
@@ -84,6 +91,31 @@ export default function Home() {
       landscape.replaceChildren(svg);
     },
   );
+  const toggleMonitoring = (on: boolean) => {
+    if (on) void voice.start();
+    else voice.stop();
+  };
+  let pointerTarget: Element | null = null;
+  useShortcut(
+    "space",
+    (event) => {
+      if (event.repeat) return;
+      void drone.toggle();
+    },
+    {
+      // Prevent scrolling and stray activation on pointer-focused buttons while held.
+      repeat: true,
+      description: "Play or stop",
+      when: () => {
+        const active = document.activeElement;
+        if (!(active instanceof Element) || active === pointerTarget) return true;
+        return !active.matches(spaceControl);
+      },
+    },
+  );
+  useShortcut("alt+m", () => toggleMonitoring(!monitoring()), {
+    description: "Toggle pitch monitor",
+  });
   onSettled(() => {
     const theme = matchMedia("(prefers-color-scheme: dark)");
     const layout = matchMedia("(max-aspect-ratio: 4/5)");
@@ -91,10 +123,21 @@ export default function Home() {
     resize();
     setDark(theme.matches);
     layout.addEventListener("change", resize);
+    const onPointerDown = (event: PointerEvent) => {
+      pointerTarget = event.target instanceof Element ? event.target.closest(spaceControl) : null;
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") pointerTarget = null;
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
     const stop = () => voice.stop();
     window.addEventListener("pagehide", stop);
     return () => {
       window.removeEventListener("pagehide", stop);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+      pointerTarget = null;
       voice.stop();
       layout.removeEventListener("change", resize);
       drone.dispose();
@@ -148,7 +191,7 @@ export default function Home() {
       <h1>
         Just <i>sing.</i>
       </h1>
-      <div class={["practice", { live: state() === "playing" }]} ref={practice}>
+      <div class={["practice", { live: state() === "playing", ambient: ambient() }]} ref={practice}>
         <span
           role="status"
           class={state() === "playing" || state() === "idle" ? "sr-only" : "drone-status"}
@@ -158,7 +201,8 @@ export default function Home() {
         <div class="transport">
           <button
             class="play"
-            aria-label={active() ? "Stop tanpura" : "Play tanpura"}
+            aria-label={`${active() ? "Stop" : "Play"} ${ambient() ? "ambient pad" : "tanpura"}`}
+            aria-keyshortcuts="Space"
             onClick={() => void drone.toggle()}
           >
             <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
@@ -169,55 +213,83 @@ export default function Home() {
           </button>
           <MonitorToggle
             pressed={monitoring()}
-            change={(on) => {
-              if (on) void voice.start();
-              else voice.stop();
-            }}
+            keyshortcuts="Alt+M"
+            change={toggleMonitoring}
           />
         </div>
-        <div class="strings" role="group" aria-label="Sa tonic">
-          <For each={notes}>
-            {(note, i) => (
-              <button
-                class="string"
-                aria-pressed={tonic() === note ? "true" : "false"}
-                aria-label={note + (i() < 7 ? "3" : "4")}
-                style={{
-                  "--length": 0.22 + 0.47 * Math.sin((Math.PI * i()) / 11),
-                  "--delay": -i() * 0.19 + "s",
-                }}
-                onClick={() => {
-                  if (note === tonic()) return;
-                  sa = tonicHz(note);
-                  thread.reset();
-                  setTonic(note);
-                  drone.tune(note);
-                }}
-              >
-                <span>{note}</span>
-              </button>
-            )}
-          </For>
+        <div class="instrument">
+          <div class="strings" role="group" aria-label="Sa tonic">
+            <For each={notes}>
+              {(note, i) => (
+                <button
+                  class="string"
+                  aria-pressed={tonic() === note ? "true" : "false"}
+                  aria-label={note + (i() < 7 ? "3" : "4")}
+                  style={{
+                    "--length": 0.22 + 0.47 * Math.sin((Math.PI * i()) / 11),
+                    "--delay": -i() * 0.19 + "s",
+                  }}
+                  onClick={() => {
+                    if (note === tonic()) return;
+                    sa = tonicHz(note);
+                    thread.reset();
+                    setTonic(note);
+                    drone.tune(note);
+                  }}
+                >
+                  <span>{note}</span>
+                </button>
+              )}
+            </For>
+          </div>
         </div>
         <div class="levels">
-          <label>
-            Tempo <span>{(tempo() / 100).toFixed(2) + "×"}</span>
-            <input
-              type="range"
-              aria-label="Tempo"
-              min="65"
-              max="135"
-              step="1"
-              value={tempo()}
-              aria-valuetext={Math.round(tempo()) + " percent"}
-              style={{ "--fill": ((tempo() - 65) / 70) * 100 + "%" }}
-              onInput={(e) => {
-                const value = e.currentTarget.valueAsNumber;
-                setTempo(value);
-                drone.setTempo(value);
+          <div class="sound-controls">
+            <button
+              class="swap sound"
+              aria-label={ambient() ? "Ambient, switch to Tanpura" : "Tanpura, switch to Ambient"}
+              onClick={() => {
+                const next = ambient() ? "tanpura" : "ambient";
+                setSound(next);
+                void drone.setSound(next);
               }}
-            />
-          </label>
+            >
+              <span>{ambient() ? "Ambient" : "Tanpura"}</span>
+              <SwapIcon />
+            </button>
+            <button
+              class="swap chord"
+              aria-label={`${tonic()} ${mode()}, switch to ${mode() === "major" ? "minor" : "major"}`}
+              onClick={() => {
+                const next = mode() === "major" ? "minor" : "major";
+                setMode(next);
+                drone.setMode(next);
+              }}
+            >
+              <span>{tonic() + " " + mode()}</span>
+              <SwapIcon />
+            </button>
+          </div>
+          <div class="sound-setting">
+            <label>
+              Tempo <span>{(tempo() / 100).toFixed(2) + "×"}</span>
+              <input
+                type="range"
+                aria-label="Tempo"
+                min="65"
+                max="135"
+                step="1"
+                value={tempo()}
+                aria-valuetext={Math.round(tempo()) + " percent"}
+                style={{ "--fill": ((tempo() - 65) / 70) * 100 + "%" }}
+                onInput={(e) => {
+                  const value = e.currentTarget.valueAsNumber;
+                  setTempo(value);
+                  drone.setTempo(value);
+                }}
+              />
+            </label>
+          </div>
           <label>
             Volume <span>{Math.round(volume()) + "%"}</span>
             <input
@@ -258,5 +330,23 @@ export default function Home() {
               : ""}
       </div>
     </main>
+  );
+}
+
+function SwapIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 6h13l-3-3M16 12H3l3 3" />
+    </svg>
   );
 }
